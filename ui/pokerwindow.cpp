@@ -6,6 +6,7 @@
 #include <QString>
 #include <stdexcept>
 #include <utility>
+#include <QSpinBox>
 
 PokerWindow::PokerWindow(
     GameManager& manager,
@@ -15,6 +16,17 @@ PokerWindow::PokerWindow(
     manager(manager)
 {
     ui->setupUi(this);
+    connect(
+        ui->raiseAmountSpinBox,
+        &QSpinBox::valueChanged,
+        this,
+        [this](int value) {
+            updateButtons();
+        }
+        );
+    ui->raiseAmountSpinBox->setRange(20, 1000);
+    ui->raiseAmountSpinBox->setValue(20);
+    ui->AllInButton->setEnabled(false);
 
     setActionLabel(ui->actionLabel);
 
@@ -39,6 +51,16 @@ PokerWindow::PokerWindow(
     connect(ui->mainMenuButton, &QPushButton::clicked,
             this, &PokerWindow::onMainMenu);
 
+    connect(
+        ui->RulesButton, &QPushButton::clicked,
+        this,
+        [this]() {
+            showRulesTutorial(
+                game().explain_rules()
+                );
+        }
+        );
+
     connect(ui->Back_Button, &QPushButton::clicked,
             this, &PokerWindow::onMainMenu);
     ui->playAgainButton->hide();
@@ -58,20 +80,33 @@ void PokerWindow::animateCard(
     std::function<void()> onFinished)
 {
     CardWidget* widget = new CardWidget(card, this);
+
+    widget->setFixedSize(CARD_WIDTH, CARD_HEIGHT);
     widget->setFaceUp(faceUp);
+
     collection.append(widget);
+
     QPoint start(width() - 110, 80);
+
+    widget->move(start); // Set the initial card position
+    widget->show();     // Make the card visible
+    widget->raise();    // Bring the card above other widgets
+
     ++activeAnimations;
     animationRunning = true;
+
     updateButtons();
+
     animateDeal(
         widget,
         start,
         target,
         [this, onFinished = std::move(onFinished)]() mutable {
+
             --activeAnimations;
 
             animationRunning = (activeAnimations > 0);
+
             updateButtons();
 
             if (onFinished) {
@@ -80,32 +115,36 @@ void PokerWindow::animateCard(
         }
         );
 }
-void PokerWindow::displayInitialCards()
+QPoint PokerWindow::calculateCardPosition(
+    QWidget* container,
+    int cardIndex,
+    int totalCards) const
 {
-    const auto& playerHand = game().getPlayer().getHand();
-    const auto& dealerHand = game().getDealer().getHand();
+    const int spacing = 10;
 
-    const int spacing = 82;
-    const int startX = (width() - 2 * 72 - 10) / 2;
+    int totalWidth =
+        totalCards * CARD_WIDTH +
+        (totalCards - 1) * spacing;
 
-    for (int i = 0; i < 2; ++i) {
-        animateCard(
-            playerHand[i],
-            playerCards,
-            QPoint(startX + i * spacing, 390),
-            true
-            );
+    int startX =
+        (container->width() - totalWidth) / 2;
 
-        animateCard(
-            dealerHand[i],
-            dealerCards,
-            QPoint(startX + i * spacing, 85),
-            false
-            );
-    }
+    int startY =
+        (container->height() - CARD_HEIGHT) / 2;
+
+    int x =
+        startX + cardIndex * (CARD_WIDTH + spacing);
+
+    return container->mapTo(this, QPoint(x, startY));
 }
 
-void PokerWindow::onCall()
+void PokerWindow::onViewRules()
+{
+    showRulesTutorial(
+        game().explain_rules()
+        );
+}
+void PokerWindow::onCall() //check if the game can call and if so call if the call button
 {
     if (!game().canCall()) {
         return;
@@ -115,7 +154,53 @@ void PokerWindow::onCall()
     updatePlayerStats();
 }
 
-void PokerWindow::onRaise()
+void PokerWindow::displayInitialCards()
+{
+    const auto& playerHand = game().getPlayer().getHand();
+    const auto& dealerHand = game().getDealer().getHand();
+
+    for (int i = 0; i < 2; ++i) {
+
+        QPoint playerPosition = calculateCardPosition(
+            ui->playerHandLabel,
+            i,
+            2
+            );
+
+        QPoint dealerPosition = calculateCardPosition(
+            ui->dealerHandLabel,
+            i,
+            2
+            );
+
+        animateCard(
+            playerHand[i],
+            playerCards,
+            playerPosition,
+            true
+            );
+
+        animateCard(
+            dealerHand[i],
+            dealerCards,
+            dealerPosition,
+            false
+            );
+    }
+}
+void PokerWindow::updateHandStatistics()
+{
+    PokerStats stats = game().getHandStatistics();
+
+    ui->winProbabilityLabel->setText(
+        QString("Win Probability: %1%")
+            .arg(stats.winProbability * 100, 0, 'f', 2)
+        );
+
+
+
+}
+void PokerWindow::onRaise() //same as the call method but raising
 {
     int raiseAmount = ui->raiseAmountSpinBox->value();
     if (!game().canRaise(raiseAmount)) {
@@ -139,22 +224,39 @@ void PokerWindow::updatePlayerStats()
         QString("Pot: $%1")
             .arg(game().getPot())
         );
+
+    ui->raiseAmountSpinBox->setMaximum(
+        std::min(
+            game().getPlayerChips(),
+            game().getDealerChips()
+            )
+        );
 }
 
 void PokerWindow::displayNewCommunityCards()
 {
     const auto& community = game().getCommunityCards();
-    const int spacing = 82;
-    const int totalWidth = 5 * 72 + 4 * 10;
-    const int startX = (width() - totalWidth) / 2;
+
     int displayed = communityCardWidgets.size();
+
+    if (!community.empty()) {
+        ui->CommunityCardsDisplay->clear(); // Clear the waiting message
+    }
+
     for (int i = displayed;
          i < static_cast<int>(community.size());
          ++i) {
+
+        QPoint position = calculateCardPosition(
+            ui->CommunityCardsDisplay,
+            i,
+            5
+            );
+
         animateCard(
             community[i],
             communityCardWidgets,
-            QPoint(startX + i * spacing, 240),
+            position,
             true
             );
     }
@@ -179,13 +281,20 @@ void PokerWindow::onCheck()
 
 void PokerWindow::onBet()
 {
-    if (animationRunning || !game().canBet()) {
+    int betAmount = ui->raiseAmountSpinBox->value();
+
+    if (animationRunning || !game().canBet(betAmount)) {
         return;
     }
-    try {
-        showActionMessage("Player bets 20. Computer calls.");
 
-        game().bet();
+    try {
+        showActionMessage(
+            QString("Player bets $%1. Computer calls.")
+                .arg(betAmount)
+            );
+
+        game().bet(betAmount);
+
         afterBettingAction();
     }
     catch (const std::exception& e) {
@@ -224,6 +333,10 @@ void PokerWindow::afterBettingAction()
 void PokerWindow::updateLabels()
 {
     updatePlayerStats();
+
+    if (!game().isRoundOver()) {
+        updateHandStatistics();
+    }
 }
 
 
@@ -251,14 +364,11 @@ void PokerWindow::updateButtons()
 
 
     ui->BetButton->setEnabled(
-        canInteract && game().canBet()
+        canInteract &&
+        game().canBet(ui->raiseAmountSpinBox->value())
         );
-
-    if (game().getCurrentBet() == 0) {
-        ui->RaiseButton->setText("Bet");
-    } else {
         ui->RaiseButton->setText("Raise");
-    }
+
 }
 
 
@@ -267,6 +377,10 @@ void PokerWindow::finishRoundDisplay()
 {
     if (!game().isRoundOver()) {
         return;
+    }
+
+    if (!manager.recordRoundResult()) {
+        qWarning() <<"Did not save Poker result";
     }
 
     updateLabels();
@@ -337,17 +451,16 @@ void PokerWindow::onPlayAgain()
     if (animationRunning || !game().isRoundOver()) {
         return;
     }
-
     clearDisplayedCards();
     ui->playAgainButton->hide();
     ui->mainMenuButton->hide();
     ui->playerHandLabel->clear();
     ui->dealerHandLabel->clear();
+    ui->CommunityCardsDisplay->setText("Waiting for cards...");
     manager.startRound();
     displayInitialCards();
     updateLabels();
     updateButtons();
-
     showActionMessage("New Poker round started!");
 }
 

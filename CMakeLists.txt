@@ -9,70 +9,67 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
-
+find_package(Qt6 REQUIRED COMPONENTS Widgets Sql)
 qt_standard_project_setup()
-
 qt_add_executable(CasinoGame_3307
     main.cpp
     core/Blackjack.cpp
     core/Blackjack.h
-
     core/Baccarat.cpp
     core/Baccarat.h
-
     core/Card.cpp
     core/Card.h
-
     core/CardFactory.cpp
     core/CardFactory.h
-
     core/Deck.cpp
     core/Deck.h
-
     core/Player.cpp
     core/Player.h
-
     core/IGame.h
     core/GameManager.h
-
     core/Poker.cpp
     core/Poker.h
-
     core/pokerEvaluator.cpp
     core/pokerEvaluator.h
-
     core/GameFactory.cpp
     core/GameFactory.h
-
     core/CardWidget.cpp
     core/CardWidget.h
-
     ui/mainwindow.cpp
     ui/mainwindow.h
     ui/mainwindow.ui
-
     ui/blackjackwindow.cpp
     ui/blackjackwindow.h
     ui/blackjackwindow.ui
-
     ui/pokerwindow.cpp
     ui/pokerwindow.h
     ui/pokerwindow.ui
-
-    baccaratwindow.cpp
-    baccaratwindow.h
-    baccaratwindow.ui
-
+    ui/baccaratwindow.cpp
+    ui/baccaratwindow.h
+    ui/baccaratwindow.ui
     ui/IGameAnimation.h
     ui/QtCardAnimation.cpp
     ui/QtCardAnimation.h
-
     ui/GameWindow.cpp
     ui/GameWindow.h
     README.md
-)
+    core/PokerStatistics.h
+    core/TutorialBuilder.h
+    core/TutorialBuilder.cpp
+    core/PlayerStats.h
+    core/RoundResult.h
+    core/IDataStorage.h
+    core/SQLiteStorage.h
+    core/SQLiteStorage.cpp
+    core/GameManager.cpp
+    ui/StatisticsWindow.ui
+    ui/StatisticsWindow.h
+    ui/StatisticsWindow.cpp
+    core/RulesTutorial.h
+    core/RulesTutorial.cpp
+    core/PokerStatistics.cpp
 
+)
 
 # Allow source files to include headers from both folders
 target_include_directories(CasinoGame_3307 PRIVATE
@@ -88,6 +85,7 @@ set_target_properties(CasinoGame_3307 PROPERTIES
 
 target_link_libraries(CasinoGame_3307 PRIVATE
     Qt6::Widgets
+    Qt6::Sql
 )
 
 set_target_properties(CasinoGame_3307 PROPERTIES

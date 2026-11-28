@@ -1,6 +1,6 @@
 #include <iostream>
 #include "Blackjack.h"
-
+#include "TutorialBuilder.h"
 
 Blackjack::Blackjack() { //constuctor
     startRound();
@@ -23,41 +23,30 @@ void Blackjack::startRound() {
     }
 }
 
-
-// Player requests another card
-CardPtr Blackjack::hit()
+CardPtr Blackjack::hit() // Player requests another card
 {
-    // Prevent hitting after the round has ended
-    if (!canHit()) {
+
+    if (!canHit()) { // Prevent hitting after the round has ended
         throw std::logic_error("Cannot hit: round is over or hitting is not allowed");
     }
-
-    // Deals a new card
-    CardPtr new_card = deck.dealCard();
-
-    // Add the card to the player's hand
-    player.addCard(new_card);
-
-    // Calculate the player's new score
+    CardPtr new_card = deck.dealCard(); // Prevent hitting after the round has ended
+    player.addCard(new_card); // Prevent hitting after the round has ended
     int score = getPlayerScore();
 
-    // Check if the player busted
     if (score > 21) {
+        // Check if the player busted
         roundOver = true;
         dealerTurn = false;
         player.addLoss();
+        result = RoundResult::Loss;
     }
-    // Automatically stand if the player reaches 21
-    else if (score == 21) {
+    else if (score == 21) { // Automatically stand if the player reaches 21
         stand();
     }
-
-    // Return the card so the UI can animate it
-    return new_card;
+    return new_card; // Automatically stand if the player reaches 21
 }
 
-// Player stands, dealer draws until reaching 17
-void Blackjack::stand()
+void Blackjack::stand()// Player stands, dealer draws until reaching 17
 {
     if (!canStand()) {
         throw std::logic_error("Cannot stand");
@@ -65,13 +54,20 @@ void Blackjack::stand()
 
     dealerTurn = true;
 }
-// Return the player
-const Player& Blackjack::getPlayer() const {
+
+RoundResult Blackjack::getRoundResult() const {
+    return result;
+}
+
+std::string Blackjack::getGameName() const {
+    return "Blackjack";
+}
+
+const Player& Blackjack::getPlayer() const {// Return the player
     return player;
 }
 
-// Return the dealer
-const Player& Blackjack::getDealer() const {
+const Player& Blackjack::getDealer() const {// Return the dealer
     return dealer;
 }
 
@@ -79,7 +75,7 @@ int Blackjack::getPlayerScore() const {
     return calcScore(player.getHand());
 }
 
-CardPtr Blackjack::dealerHit()
+CardPtr Blackjack::dealerHit() //add a card to the dealer hand
 {
     if (!dealerShouldHit()) {
         throw std::logic_error("Dealer cannot hit");
@@ -96,9 +92,9 @@ bool Blackjack::dealerShouldHit() const
 {
     return !roundOver
            && dealerTurn
-           && getDealerScore() < 17;
+           && getDealerScore() < 17; //the dealer should only hit if it's less than 17
 }
-// Return the dealer
+
 int Blackjack::getDealerScore() const {
     return calcScore(dealer.getHand());
 }
@@ -119,7 +115,7 @@ bool Blackjack::isDealerTurn() const
 {
     return dealerTurn;
 }
-void Blackjack::finishRound()
+void Blackjack::finishRound() //perform all of the computations to determine the winner
 {
     if (roundOver || !dealerTurn) {
         return;
@@ -130,47 +126,97 @@ void Blackjack::finishRound()
             "Dealer must finish drawing first"
             );
     }
-
-    int playerScore = getPlayerScore();
-    int dealerScore = getDealerScore();
+    int playerScore = getPlayerScore(); //get the player score
+    int dealerScore = getDealerScore(); //get the score for the dealer
 
     if (dealerScore > 21) {
         player.addWin();
+        result = RoundResult::Win;
     }
     else if (playerScore > dealerScore) {
         player.addWin();
+        result = RoundResult::Win;
     }
     else if (dealerScore > playerScore) {
         player.addLoss();
+        result = RoundResult::Loss;
     }
-
-    // Equal scores represent a tie.
-
-    roundOver = true;
+    else {
+        result = RoundResult::Tie;
+    }
+    roundOver = true; // Return the dealer
     dealerTurn = false;
 }
-// Check whether the round is finished
-bool Blackjack::isRoundOver() const {
+
+bool Blackjack::isRoundOver() const { // Check whether the round is finished
     return roundOver;
 }
 
-// Explain Blackjack rules
-void Blackjack::explain_rules() const {
-    std::cout << "In Blackjack, the goal is to have a hand value "
-              << "as close to 21 as possible without going over."
-              << std::endl;
+RulesTutorial Blackjack::explain_rules() const
+{
+    return TutorialBuilder()
+    .setTitle("Blackjack Tutorial")
 
-    std::cout << "Face cards are worth 10 points, and an Ace "
-              << "can be worth either 1 or 11 points."
-              << std::endl;
+        .addStep(
+            "The objective of Blackjack is to get a hand "
+            "value as close to 21 as possible without "
+            "exceeding 21, while beating the dealer."
+            )
 
-    std::cout << "You are dealt 2 cards at the beginning of each game. "
-              << "You can hit or stand."
-              << std::endl;
+        .addStep(
+            "Number cards are worth their face value. "
+            "Jacks, Queens and Kings are worth 10. "
+            "Aces are worth either 1 or 11."
+            )
+
+        .addStep(
+            "At the beginning of each round, the player "
+            "and dealer receive two cards each. One of "
+            "the dealer's cards is hidden."
+            )
+
+        .addStep(
+            "Select Hit to receive another card and "
+            "increase the value of your hand."
+            )
+
+        .addStep(
+            "Select Stand when you are satisfied with "
+            "your hand and want to end your turn."
+            )
+
+        .addStep(
+            "If your hand value exceeds 21, you bust "
+            "and automatically lose the round."
+            )
+
+        .addStep(
+            "Once you stand, the dealer reveals their "
+            "hidden card and draws cards until their "
+            "hand reaches at least 17."
+            )
+
+        .addStep(
+            "If the dealer exceeds 21, you win, provided "
+            "you have not already busted."
+            )
+
+        .addStep(
+            "If neither player busts, the hand closest "
+            "to 21 wins. Equal scores result in a tie, "
+            "also known as a push."
+            )
+
+        .addStep(
+            "You have completed the Blackjack tutorial! "
+            "You are now ready to play."
+            )
+
+        .build();
 }
 
-// Calculate the score of a hand
-int Blackjack::calcScore(const std::vector<CardPtr>& hand) const
+
+int Blackjack::calcScore(const std::vector<CardPtr>& hand) const // Calculate the score of a hand
 {
     int score = 0;
     int aces = 0;
@@ -198,8 +244,7 @@ int Blackjack::calcScore(const std::vector<CardPtr>& hand) const
     return score;
 }
 
-// Reset the game
-void Blackjack::reset() {
+void Blackjack::reset() { // Reset the game
     startRound();
 }
 

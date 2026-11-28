@@ -19,22 +19,56 @@
    <string>Blackjack</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">
-    background-color: #50d6bc;
-   </string>
+   <string notr="true">QWidget#BlackjackWindow {
+    background-color: #144627;
+}
+
+QLabel {
+    color: white;
+    font-size: 18px;
+}
+
+QPushButton {
+    background-color: #39945a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 16px;
+}
+
+QPushButton:hover {
+    background-color: #47ad6c;
+}
+
+QPushButton:pressed {
+    background-color: #286d42;
+}
+
+QPushButton:disabled {
+    background-color: #60786a;
+    color: #cccccc;
+}
+
+QLabel#playerHandLabel,
+QLabel#dealerHandLabel {
+    background-color: transparent;
+    border: 2px solid #39945a;
+    border-radius: 8px;
+}    </string>
   </property>
   <widget class="QPushButton" name="HitButton">
    <property name="geometry">
     <rect>
      <x>210</x>
-     <y>500</y>
-     <width>151</width>
-     <height>61</height>
+     <y>520</y>
+     <width>121</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -48,15 +82,15 @@
   <widget class="QPushButton" name="StandButton">
    <property name="geometry">
     <rect>
-     <x>500</x>
-     <y>500</y>
-     <width>191</width>
-     <height>61</height>
+     <x>510</x>
+     <y>520</y>
+     <width>121</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -71,14 +105,14 @@
    <property name="geometry">
     <rect>
      <x>840</x>
-     <y>500</y>
+     <y>520</y>
      <width>121</width>
-     <height>61</height>
+     <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -92,16 +126,21 @@
   <widget class="QLabel" name="Blackjacktext">
    <property name="geometry">
     <rect>
-     <x>510</x>
+     <x>530</x>
      <y>20</y>
-     <width>231</width>
-     <height>81</height>
+     <width>91</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>30</pointsize>
+     <pointsize>-1</pointsize>
     </font>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">background-color: transparent;
+border: 2px solid #39945a;
+border-radius: 8px;</string>
    </property>
    <property name="text">
     <string>Blackjack</string>
@@ -112,13 +151,13 @@
     <rect>
      <x>30</x>
      <y>30</y>
-     <width>141</width>
-     <height>51</height>
+     <width>111</width>
+     <height>31</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -132,15 +171,15 @@
   <widget class="QLabel" name="playerScoreLabel">
    <property name="geometry">
     <rect>
-     <x>990</x>
-     <y>510</y>
-     <width>161</width>
-     <height>51</height>
+     <x>820</x>
+     <y>410</y>
+     <width>151</width>
+     <height>31</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="text">
@@ -150,15 +189,15 @@
   <widget class="QPushButton" name="playAgainButton">
    <property name="geometry">
     <rect>
-     <x>900</x>
-     <y>30</y>
+     <x>1040</x>
+     <y>160</y>
      <width>141</width>
      <height>51</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>16</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -173,14 +212,14 @@
    <property name="geometry">
     <rect>
      <x>1040</x>
-     <y>30</y>
+     <y>90</y>
      <width>141</width>
      <height>51</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>16</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="styleSheet">
@@ -194,15 +233,15 @@
   <widget class="QLabel" name="dealerScoreLabel">
    <property name="geometry">
     <rect>
-     <x>930</x>
-     <y>110</y>
-     <width>221</width>
-     <height>51</height>
+     <x>820</x>
+     <y>130</y>
+     <width>161</width>
+     <height>31</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="text">
@@ -212,14 +251,80 @@
   <widget class="QLabel" name="actionLabel">
    <property name="geometry">
     <rect>
-     <x>380</x>
+     <x>540</x>
      <y>280</y>
-     <width>471</width>
+     <width>101</width>
      <height>31</height>
     </rect>
    </property>
    <property name="text">
     <string>Action!</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="RulesButton">
+   <property name="geometry">
+    <rect>
+     <x>1040</x>
+     <y>20</y>
+     <width>141</width>
+     <height>51</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <pointsize>-1</pointsize>
+    </font>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">    background-color: #399a5b;
+</string>
+   </property>
+   <property name="text">
+    <string>Rules</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="playerHandLabel">
+   <property name="geometry">
+    <rect>
+     <x>460</x>
+     <y>350</y>
+     <width>240</width>
+     <height>100</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">
+        border: 2px solid #399a5b;
+        border-radius: 8px;
+    </string>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+   <property name="alignment">
+    <set>Qt::AlignmentFlag::AlignCenter</set>
+   </property>
+  </widget>
+  <widget class="QLabel" name="dealerHandLabel">
+   <property name="geometry">
+    <rect>
+     <x>460</x>
+     <y>130</y>
+     <width>240</width>
+     <height>100</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">
+        border: 2px solid #399a5b;
+        border-radius: 8px;
+    </string>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+   <property name="alignment">
+    <set>Qt::AlignmentFlag::AlignCenter</set>
    </property>
   </widget>
   <zorder>Back_Button</zorder>
@@ -232,6 +337,9 @@
   <zorder>mainMenuButton</zorder>
   <zorder>dealerScoreLabel</zorder>
   <zorder>actionLabel</zorder>
+  <zorder>RulesButton</zorder>
+  <zorder>playerHandLabel</zorder>
+  <zorder>dealerHandLabel</zorder>
  </widget>
  <resources/>
  <connections/>

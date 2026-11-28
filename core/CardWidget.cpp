@@ -10,7 +10,7 @@
 CardWidget::CardWidget(CardPtr card, QWidget *parent)
     : QWidget(parent), card(std::move(card))
 {
-    setFixedSize(72, 102);
+    setFixedSize(60, 85);
     setObjectName("playingCard");
     setAttribute(Qt::WA_StyledBackground, true);
 
