@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <algorithm>
+#include "TutorialBuilder.h"
 
 Poker::Poker()
 {
@@ -20,11 +21,22 @@ void Poker::startRound()
     phase = PokerPhase::PreFlop; // Set the initial phase to PreFlop
     result = PokerResult::None; // Reset the previous round's result
     pot = 0; // Reset the total pot
+    currentBet = 0;
+    playerBet = 0;
+    opponentBet = 0;
+    minimumRaise = 20;
+
+    playerTurn = true;
+    roundOver = false;
 
     for (int i = 0; i < 2; ++i) { // Deal two private cards to each participant
         player.addCard(deck.dealCard());
         dealer.addCard(deck.dealCard());
     }
+}
+
+PokerStats Poker::getHandStatistics() const {
+    return stats.calculate(player.getHand(), communityCards);
 }
 
 bool Poker::isRoundOver() const
@@ -46,6 +58,29 @@ bool Poker::canFold() const
     return !isRoundOver() && // Folding is only allowed while the round is active
            phase != PokerPhase::Showdown &&
            phase != PokerPhase::Finished;
+}
+
+RoundResult Poker::getRoundResult() const
+{
+    switch (result) {
+
+    case PokerResult::PlayerWins:
+        return RoundResult::Win;
+
+    case PokerResult::DealerWins:
+        return RoundResult::Loss;
+
+    case PokerResult::Tie:
+        return RoundResult::Tie;
+
+    default:
+        return RoundResult::None;
+    }
+}
+
+std::string Poker::getGameName() const
+{
+    return "Poker";
 }
 
 void Poker::call()
@@ -99,9 +134,12 @@ void Poker::raise(int raiseAmount)
     playerTurn = false; // End the player's turn
 }
 
-bool Poker::canBet() const
+bool Poker::canBet(int betAmount) const
 {
-    return !isRoundOver() && playerChips >= BET_AMOUNT && dealerChips >= BET_AMOUNT; // Ensure both participants can afford the bet
+    return !isRoundOver() &&
+           betAmount > 0 &&
+           playerChips >= betAmount &&
+           dealerChips >= betAmount;
 }
 
 int Poker::getCurrentBet() const
@@ -117,17 +155,19 @@ void Poker::check()
     advancePhase(); // Move to the next stage of the Poker round
 }
 
-void Poker::bet()
+void Poker::bet(int betAmount)
 {
-    if (!canBet()) { // Verify that both participants have enough chips
+    if (!canBet(betAmount)) { // Validate the selected bet
         throw std::logic_error("Cannot bet");
     }
-    playerChips -= BET_AMOUNT; // Deduct the fixed bet from the player and dealer
-    dealerChips -= BET_AMOUNT;
-    pot += BET_AMOUNT * 2; // Add both contributions to the pot
-    advancePhase();
-}
 
+    playerChips -= betAmount; // Deduct the player's bet
+    dealerChips -= betAmount; // Computer matches the bet
+
+    pot += betAmount * 2; // Add both bets to the pot
+
+    advancePhase(); // Move to the next Poker phase
+}
 void Poker::fold()
 {
     if (isRoundOver()) { // Prevent folding after the round has ended
@@ -234,19 +274,48 @@ int Poker::getPot() const {
     return pot; // Return the total number of chips currently in the pot
 }
 
-void Poker::explain_rules() const {
-    std::cout << "Texas Hold'em Poker Rules:\n"; // Display the game's rules in the console
-    std::cout << "1. Each player receives two private cards.\n";
-    std::cout << "2. Five community cards are dealt.\n";
-    std::cout << "3. Players can check, bet, call, raise, or fold.\n";
-    std::cout << "4. The best five card poker hand wins. The rankings are as follows: \n";
-    std::cout << "1: Royal Flush (ace, king, queen, jack, 10 of the same suit)\n";
-    std::cout << "2. Straight Flush (5 consecutive cards of the same suit)\n";
-    std::cout << "3. Four of a Kind (4 cards of the same rank\n";
-    std::cout << "4. Full house (3 of the same card and a 2 pair)\n";
-    std::cout << "5. Straight (Five consecutive cards ordered by rank) \n";
-}
+RulesTutorial Poker::explain_rules() const
+{
+    TutorialBuilder builder;
 
+    builder.setTitle("Texas Hold'em Poker Tutorial");
+
+    builder.addStep(
+        "The objective is to create the strongest "
+        "five-card hand."
+        );
+
+    builder.addStep(
+        "Each player receives two private cards."
+        );
+
+    builder.addStep(
+        "The flop reveals three community cards."
+        );
+
+    builder.addStep(
+        "The turn reveals the fourth community card."
+        );
+
+    builder.addStep(
+        "The river reveals the fifth community card."
+        );
+
+    builder.addStep(
+        "Players can check, call, bet, raise or fold "
+        "depending on the current game state."
+        );
+
+    builder.addStep(
+        "The strongest five-card hand wins at showdown."
+        );
+
+    builder.addStep(
+        "You have completed the Poker tutorial!"
+        );
+
+    return builder.build();
+}
 int Poker::getPlayerChips() const {
     return playerChips;
 }

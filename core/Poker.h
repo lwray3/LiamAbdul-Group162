@@ -6,7 +6,7 @@
 #include "Player.h"
 #include "pokerEvaluator.h"
 #include "IGame.h"
-
+#include "PokerStatistics.h"
 #include <vector>
 
 enum class PokerPhase {
@@ -30,6 +30,8 @@ private:
     Deck deck;
     Player player;
     Player dealer;
+    PokerStatistics stats;
+
 
     std::vector<CardPtr> communityCards;
 
@@ -53,7 +55,10 @@ private:
 
 public:
     Poker();
-    void explain_rules() const;
+    RoundResult getRoundResult() const override;
+    std::string getGameName() const override;
+    PokerStats getHandStatistics() const;
+    RulesTutorial explain_rules() const override;
     void startRound();
     bool canCall() const;
     bool canRaise(int raiseAmount) const;
@@ -64,10 +69,10 @@ public:
     int getCurrentBet() const;
     // Simplified player actions
     void check();
-    void bet();
+    void bet(int betAmount);
     void fold();
     bool canCheck() const;
-    bool canBet() const;
+    bool canBet(int betAmount) const;
     void reset();
     bool isRoundOver() const;
     PokerPhase getPhase() const;

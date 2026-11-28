@@ -8,15 +8,23 @@
 #include <QPushButton>
 #include <memory>
 #include <utility>
+#include "StatisticsWindow.h"
+#include "SQLiteStorage.h"
+#include <QMessageBox>
+
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    : QMainWindow(parent),ui(new Ui::MainWindow),
+    storage(),
+    manager(storage)
 {
     ui->setupUi(this);
     connect(ui->playBlackjack, &QPushButton::clicked, this, &MainWindow::openBlackjack);
     connect(ui->playPoker, &QPushButton::clicked, this, &MainWindow::openPoker);
     connect(ui->playBaccarat, &QPushButton::clicked, this, &MainWindow::openBaccarat);
+    connect(ui->viewStats, &QPushButton::clicked, this, &MainWindow::openStatistics);
+
+
 }
 void MainWindow::openBlackjack() //checks whether a blackjack window already exists, and calls GameFactory to create Blackjack game
 {
@@ -27,10 +35,7 @@ void MainWindow::openBlackjack() //checks whether a blackjack window already exi
         manager.setGame(std::move(blackjack));
         manager.startRound(); //gives the game to the object to be managed
         qDebug() << "Creating blackjack window";
-        blackjackWindow = new BlackjackWindow(
-            manager,
-            this
-            );
+        blackjackWindow = new BlackjackWindow(manager,this);
         blackjackWindow->setWindowFlag(Qt::Window, true);
         connect(
             blackjackWindow,
@@ -58,6 +63,32 @@ void MainWindow::openBlackjack() //checks whether a blackjack window already exi
     blackjackWindow->show();
     blackjackWindow->raise();
     blackjackWindow->activateWindow();
+    this->hide();
+}
+
+void MainWindow::openStatistics()
+{
+    if (statisticsWindow != nullptr) {
+        statisticsWindow->show();
+        statisticsWindow->raise();
+        statisticsWindow->activateWindow();
+        return;
+    }
+    statisticsWindow = new StatisticsWindow(storage, this);
+    statisticsWindow->setWindowFlag(Qt::Window, true);
+    statisticsWindow->setAttribute(Qt::WA_DeleteOnClose);
+    connect(statisticsWindow,
+            &StatisticsWindow::backRequested,
+            statisticsWindow,
+            &QWidget::close);
+    connect(statisticsWindow,
+            &QObject::destroyed,
+            this,
+            [this]() {
+                statisticsWindow = nullptr;
+                this->show();
+            });
+    statisticsWindow->show();
     this->hide();
 }
 void MainWindow::openPoker()

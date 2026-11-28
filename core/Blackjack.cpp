@@ -1,6 +1,6 @@
 #include <iostream>
 #include "Blackjack.h"
-
+#include "TutorialBuilder.h"
 
 Blackjack::Blackjack() { //constuctor
     startRound();
@@ -38,6 +38,7 @@ CardPtr Blackjack::hit() // Player requests another card
         roundOver = true;
         dealerTurn = false;
         player.addLoss();
+        result = RoundResult::Loss;
     }
     else if (score == 21) { // Automatically stand if the player reaches 21
         stand();
@@ -52,6 +53,14 @@ void Blackjack::stand()// Player stands, dealer draws until reaching 17
     }
 
     dealerTurn = true;
+}
+
+RoundResult Blackjack::getRoundResult() const {
+    return result;
+}
+
+std::string Blackjack::getGameName() const {
+    return "Blackjack";
 }
 
 const Player& Blackjack::getPlayer() const {// Return the player
@@ -122,12 +131,18 @@ void Blackjack::finishRound() //perform all of the computations to determine the
 
     if (dealerScore > 21) {
         player.addWin();
+        result = RoundResult::Win;
     }
     else if (playerScore > dealerScore) {
         player.addWin();
+        result = RoundResult::Win;
     }
     else if (dealerScore > playerScore) {
         player.addLoss();
+        result = RoundResult::Loss;
+    }
+    else {
+        result = RoundResult::Tie;
     }
     roundOver = true; // Return the dealer
     dealerTurn = false;
@@ -137,18 +152,67 @@ bool Blackjack::isRoundOver() const { // Check whether the round is finished
     return roundOver;
 }
 
-void Blackjack::explain_rules() const {
-    std::cout << "In Blackjack, the goal is to have a hand value "
-              << "as close to 21 as possible without going over."
-              << std::endl;
+RulesTutorial Blackjack::explain_rules() const
+{
+    return TutorialBuilder()
+    .setTitle("Blackjack Tutorial")
 
-    std::cout << "Face cards are worth 10 points, and an Ace "
-              << "can be worth either 1 or 11 points."
-              << std::endl;
+        .addStep(
+            "The objective of Blackjack is to get a hand "
+            "value as close to 21 as possible without "
+            "exceeding 21, while beating the dealer."
+            )
 
-    std::cout << "You are dealt 2 cards at the beginning of each game. "
-              << "You can hit or stand."
-              << std::endl;
+        .addStep(
+            "Number cards are worth their face value. "
+            "Jacks, Queens and Kings are worth 10. "
+            "Aces are worth either 1 or 11."
+            )
+
+        .addStep(
+            "At the beginning of each round, the player "
+            "and dealer receive two cards each. One of "
+            "the dealer's cards is hidden."
+            )
+
+        .addStep(
+            "Select Hit to receive another card and "
+            "increase the value of your hand."
+            )
+
+        .addStep(
+            "Select Stand when you are satisfied with "
+            "your hand and want to end your turn."
+            )
+
+        .addStep(
+            "If your hand value exceeds 21, you bust "
+            "and automatically lose the round."
+            )
+
+        .addStep(
+            "Once you stand, the dealer reveals their "
+            "hidden card and draws cards until their "
+            "hand reaches at least 17."
+            )
+
+        .addStep(
+            "If the dealer exceeds 21, you win, provided "
+            "you have not already busted."
+            )
+
+        .addStep(
+            "If neither player busts, the hand closest "
+            "to 21 wins. Equal scores result in a tie, "
+            "also known as a push."
+            )
+
+        .addStep(
+            "You have completed the Blackjack tutorial! "
+            "You are now ready to play."
+            )
+
+        .build();
 }
 
 

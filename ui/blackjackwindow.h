@@ -33,7 +33,8 @@ private slots:
     void onStand();
     void onPlayAgain();
     void onMainMenu();
-
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 private:
     Ui::BlackjackWindow *ui;
     GameManager& manager;
@@ -52,6 +53,20 @@ private:
     QVector<CardWidget *> dealerCards;
     int activeAnimations = 0;
     bool animationRunning = false;
+    static constexpr int CARD_WIDTH = 54;
+    static constexpr int CARD_HEIGHT = 76;
+    static constexpr int CARD_SPACING = 10;
+
+    QPoint calculateCardPosition(
+        QWidget* container,
+        int cardIndex,
+        int totalCards
+        ) const;
+
+    void repositionCards(
+        QVector<CardWidget*>& cards,
+        QWidget* container
+        );
     void displayInitialCards();
     void beginDealerTurn();
     void processDealerTurn();

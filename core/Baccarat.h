@@ -4,13 +4,13 @@
 #include "IGame.h"
 #include "Deck.h"
 #include "Player.h"
-
+#include "RulesTutorial.h"
 class Baccarat : public IGame {
 private:
     Deck deck;
     Player player;
     Player banker;
-
+    RoundResult result = RoundResult::None;
     bool roundOver = true;
 
 public:
@@ -22,10 +22,11 @@ public:
         const std::vector<CardPtr>& hand
         ) const;
 
-    void explain_rules() const override;
+    RulesTutorial explain_rules() const override;
     void reset() override;
     bool isRoundOver() const override;
-
+    virtual RoundResult getRoundResult() const;
+    virtual std::string getGameName() const;
     void playRound();
 
     int getPlayerScore() const;
