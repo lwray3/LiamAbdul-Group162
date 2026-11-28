@@ -1,6 +1,7 @@
 #include "Baccarat.h"
 #include <stdio.h>
 #include <iostream>
+#include "TutorialBuilder.h"
 
 Baccarat::Baccarat()
 {
@@ -159,7 +160,78 @@ void Baccarat::reset()
     roundOver = true;
 }
 
-void Baccarat::explain_rules() const
+RoundResult Baccarat::getRoundResult() const {
+    return result;
+}
+
+std::string Baccarat::getGameName() const {
+    return "Baccarat";
+}
+
+RulesTutorial Baccarat::explain_rules() const
 {
-    std::cout<<"Write Baccarat Rules here";
+    return TutorialBuilder()
+    .setTitle("Baccarat Tutorial")
+
+        .addStep(
+            "The objective of Baccarat is to predict "
+            "which hand will have a value closest to 9."
+            )
+
+        .addStep(
+            "There are two hands in Baccarat: "
+            "the Player hand and the Banker hand."
+            )
+
+        .addStep(
+            "Before the cards are dealt, you can bet "
+            "on the Player, Banker or a Tie."
+            )
+
+        .addStep(
+            "Cards numbered 2 through 9 are worth "
+            "their face value. Aces are worth 1. "
+            "Tens, Jacks, Queens and Kings are worth 0."
+            )
+
+        .addStep(
+            "Only the last digit of a hand's total "
+            "determines its value. For example, a hand "
+            "containing a 7 and an 8 has a value of 5."
+            )
+
+        .addStep(
+            "At the beginning of the round, two cards "
+            "are dealt to both the Player and Banker."
+            )
+
+        .addStep(
+            "If either hand has an initial value of "
+            "8 or 9, it is called a natural and no "
+            "additional cards are drawn."
+            )
+
+        .addStep(
+            "If there is no natural, a third card may "
+            "be dealt according to Baccarat's drawing "
+            "rules. These decisions are automatic."
+            )
+
+        .addStep(
+            "The hand with a final value closest "
+            "to 9 wins. If both hands have the same "
+            "value, the result is a tie."
+            )
+
+        .addStep(
+            "Your bet determines whether you win, "
+            "lose or have your stake returned."
+            )
+
+        .addStep(
+            "You have completed the Baccarat tutorial! "
+            "You are now ready to play."
+            )
+
+        .build();
 }

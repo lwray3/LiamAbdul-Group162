@@ -2,6 +2,11 @@
 #include "GameWindow.h"
 #include <QDebug>
 #include <utility>
+#include "core/RulesTutorial.h"
+#include <QDialog>
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
 
 GameWindow::GameWindow(QWidget* parent)
     : QWidget(parent),
@@ -28,6 +33,74 @@ void GameWindow::showResultMessage(const QString& message)
     showActionMessage(message);
 }
 
+void GameWindow::showRulesTutorial(
+    const std::vector<std::string>& rules)
+{
+    RulesTutorial tutorial("Game Tutorial", rules);
+    QDialog dialog(this);
+    dialog.setWindowTitle("Game Tutorial");
+    dialog.resize(500, 350);
+
+    QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+    QLabel* progressLabel = new QLabel(&dialog);
+    QLabel* rulesLabel = new QLabel(&dialog);
+
+    rulesLabel->setWordWrap(true);
+
+    QPushButton* nextButton =
+        new QPushButton("Next", &dialog);
+
+    QPushButton* closeButton =
+        new QPushButton("Close", &dialog);
+
+    layout->addWidget(progressLabel);
+    layout->addWidget(rulesLabel);
+    layout->addStretch();
+    layout->addWidget(nextButton);
+    layout->addWidget(closeButton);
+
+    auto updateTutorial = [&]() {
+
+        rulesLabel->setText(
+            QString::fromStdString(
+                tutorial.getCurrentStep()
+                )
+            );
+
+        progressLabel->setText(
+            QString("Step %1 of %2")
+                .arg(tutorial.getStepNumber())
+                .arg(tutorial.getTotalSteps())
+            );
+
+        nextButton->setVisible(
+            !tutorial.isFinished()
+            );
+    };
+
+    connect(
+        nextButton,
+        &QPushButton::clicked,
+        &dialog,
+        [&]() {
+            tutorial.next();
+            updateTutorial();
+        }
+        );
+
+    connect(
+        closeButton,
+        &QPushButton::clicked,
+        &dialog,
+        &QDialog::accept
+        );
+
+    updateTutorial();
+
+    dialog.exec();
+}
+
 void GameWindow::animateDeal(
     QWidget* card,
     const QPoint& start,
@@ -40,6 +113,85 @@ void GameWindow::animateDeal(
         end,
         std::move(onFinished)
         );
+}
+void GameWindow::showRulesTutorial(RulesTutorial tutorial)
+{
+    QDialog dialog(this);
+
+    dialog.setWindowTitle(
+        QString::fromStdString(tutorial.getTitle())
+        );
+
+    dialog.resize(500, 350);
+
+    QVBoxLayout* layout = new QVBoxLayout(&dialog);
+
+    QLabel* progressLabel = new QLabel(&dialog);
+    QLabel* rulesLabel = new QLabel(&dialog);
+
+    rulesLabel->setWordWrap(true);
+    rulesLabel->setStyleSheet(
+        "color: #182235;"
+        "font-size: 16px;"
+        );
+
+    progressLabel->setStyleSheet(
+        "color: #555555;"
+        "font-size: 14px;"
+        "font-weight: bold;"
+        );
+
+    QPushButton* nextButton =
+        new QPushButton("Next", &dialog);
+
+    QPushButton* closeButton =
+        new QPushButton("Close", &dialog);
+
+    layout->addWidget(progressLabel);
+    layout->addWidget(rulesLabel);
+    layout->addStretch();
+    layout->addWidget(nextButton);
+    layout->addWidget(closeButton);
+
+    auto updateTutorial = [&]() {
+
+        rulesLabel->setText(
+            QString::fromStdString(
+                tutorial.getCurrentStep()
+                )
+            );
+
+        progressLabel->setText(
+            QString("Step %1 of %2")
+                .arg(tutorial.getStepNumber())
+                .arg(tutorial.getTotalSteps())
+            );
+
+        nextButton->setVisible(
+            !tutorial.isFinished()
+            );
+    };
+
+    connect(
+        nextButton,
+        &QPushButton::clicked,
+        &dialog,
+        [&]() {
+            tutorial.next();
+            updateTutorial();
+        }
+        );
+
+    connect(
+        closeButton,
+        &QPushButton::clicked,
+        &dialog,
+        &QDialog::accept
+        );
+
+    updateTutorial();
+
+    dialog.exec();
 }
 
 void GameWindow::animateFlip(

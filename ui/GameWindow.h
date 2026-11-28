@@ -6,7 +6,9 @@
 #include <QLabel>
 #include <QString>
 #include "IGameAnimation.h"
-
+#include <vector>
+#include <string>
+#include "core/RulesTutorial.h"
 class GameWindow : public QWidget
 {
     Q_OBJECT
@@ -22,8 +24,13 @@ public:
         const QPoint& end,
         std::function<void()> onFinished);
 
+    void showRulesTutorial(RulesTutorial tutorial);
+
     void showActionMessage(const QString& message);
     void showResultMessage(const QString& message);
+    void showRulesTutorial(
+        const std::vector<std::string>& rules
+        );
 
 signals:
     void backRequested();

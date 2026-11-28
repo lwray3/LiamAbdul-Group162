@@ -3,6 +3,9 @@
 
 #include <QMainWindow>
 #include "core/GameManager.h"
+#include "core/SQLiteStorage.h"
+#include "core/GameManager.h"
+#include "statisticswindow.h"
 namespace Ui {
 class MainWindow;
 }
@@ -16,7 +19,13 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 private:
+    SQLiteStorage storage;
     GameManager manager;
+    StatisticsWindow* statisticsWindow = nullptr;
+    Ui::MainWindow *ui;
+    BlackjackWindow *blackjackWindow = nullptr;
+    PokerWindow *pokerWindow = nullptr;
+    BaccaratWindow *baccaratWindow = nullptr;
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
@@ -26,12 +35,7 @@ private slots:
     void openBlackjack();
     void openPoker();
     void openBaccarat();
-
-private:
-    Ui::MainWindow *ui;
-    BlackjackWindow *blackjackWindow = nullptr;
-    PokerWindow *pokerWindow = nullptr;
-    BaccaratWindow *baccaratWindow = nullptr;
+    void openStatistics();
 };
 
 #endif
