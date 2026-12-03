@@ -11,6 +11,7 @@
 #include "GameWindow.h"
 #include <stdexcept>
 #include <utility>
+#include <QResizeEvent>
 
 BlackjackWindow::BlackjackWindow( //constructor
     GameManager& manager,
@@ -71,6 +72,62 @@ void BlackjackWindow::displayInitialCards() {
     }
 }
 
+void BlackjackWindow::resizeEvent(QResizeEvent* event)
+{
+    GameWindow::resizeEvent(event);
+
+    if (!animationRunning) {
+
+        repositionCards(
+            playerCards,
+            ui->playerHandLabel
+            );
+
+        repositionCards(
+            dealerCards,
+            ui->dealerHandLabel
+            );
+    }
+}
+
+QPoint BlackjackWindow::calculateCardPosition(
+    QWidget* container,
+    int cardIndex,
+    int totalCards) const
+{
+    int totalWidth =
+        totalCards * CARD_WIDTH +
+        (totalCards - 1) * CARD_SPACING;
+
+    int startX =
+        (container->width() - totalWidth) / 2;
+
+    int startY =
+        (container->height() - CARD_HEIGHT) / 2;
+
+    int x =
+        startX + cardIndex * (CARD_WIDTH + CARD_SPACING);
+
+    return container->mapTo(this, QPoint(x, startY));
+}
+
+void BlackjackWindow::repositionCards(
+    QVector<CardWidget*>& cards,
+    QWidget* container)
+{
+    int totalCards = cards.size();
+
+    for (int i = 0; i < totalCards; ++i) {
+
+        QPoint position = calculateCardPosition(
+            container,
+            i,
+            totalCards
+            );
+
+        cards[i]->move(position);
+    }
+}
 void BlackjackWindow::animateCard(
     const CardPtr& card,
     bool isDealer,
@@ -78,27 +135,35 @@ void BlackjackWindow::animateCard(
     std::function<void()> onFinished)
 {
     CardWidget* cardWidget = new CardWidget(card, this);
+
+    cardWidget->setFixedSize(CARD_WIDTH, CARD_HEIGHT);
     cardWidget->setFaceUp(faceUp);
+
     QVector<CardWidget*>& cards =
         isDealer ? dealerCards : playerCards;
 
-    cards.append(cardWidget);
-    int cardIndex = cards.size() - 1;
-    const int cardWidth = 72;
-    const int spacing = 82;
-    QPoint startPosition(width() - 110, 80);
-    int totalWidth =
-        static_cast<int>(cards.size()) * cardWidth
-        + (static_cast<int>(cards.size()) - 1)
-              * (spacing - cardWidth);
-    int startX = (width() - totalWidth) / 2;
-    int targetX = startX + cardIndex * spacing;
-    int targetY = isDealer ? 145 : 370;
+    QWidget* container =
+        isDealer ? ui->dealerHandLabel
+                 : ui->playerHandLabel;
 
-    QPoint targetPosition(targetX, targetY);
+    cards.append(cardWidget);
+
+    int cardIndex = cards.size() - 1;
+    int totalCards = cards.size();
+
+    QPoint startPosition(width() - 110, 80);
+
+    QPoint targetPosition = calculateCardPosition(
+        container,
+        cardIndex,
+        totalCards
+        );
+
     ++activeAnimations;
     animationRunning = true;
+
     updateButtons();
+
     animateDeal(
         cardWidget,
         startPosition,
@@ -109,10 +174,21 @@ void BlackjackWindow::animateCard(
 
             animationRunning = (activeAnimations > 0);
 
+            if (!animationRunning) {
+                repositionCards(
+                    playerCards,
+                    ui->playerHandLabel
+                    );
+
+                repositionCards(
+                    dealerCards,
+                    ui->dealerHandLabel
+                    );
+            }
+
             updatePlayerScore();
             updateButtons();
 
-            // Continue the game after the animation
             if (onFinished) {
                 onFinished();
             }
@@ -189,6 +265,10 @@ void BlackjackWindow::finishRoundDisplay()
 {
     if (!game().isRoundOver()) {
         return;
+    }
+
+    if (!manager.recordRoundResult()) {
+        qWarning() <<"Did not save Poker result";
     }
     revealDealerCards();
     int playerScore = game().getPlayerScore();

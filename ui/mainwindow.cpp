@@ -8,25 +8,34 @@
 #include <QPushButton>
 #include <memory>
 #include <utility>
+#include "StatisticsWindow.h"
+#include "SQLiteStorage.h"
+#include <QMessageBox>
+
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    : QMainWindow(parent),ui(new Ui::MainWindow),
+    storage(),
+    manager(storage)
 {
     ui->setupUi(this);
     connect(ui->playBlackjack, &QPushButton::clicked, this, &MainWindow::openBlackjack);
     connect(ui->playPoker, &QPushButton::clicked, this, &MainWindow::openPoker);
     connect(ui->playBaccarat, &QPushButton::clicked, this, &MainWindow::openBaccarat);
+    connect(ui->viewStats, &QPushButton::clicked, this, &MainWindow::openStatistics);
+
+
 }
-void MainWindow::openBlackjack()
+void MainWindow::openBlackjack() //checks whether a blackjack window already exists, and calls GameFactory to create Blackjack game
 {
     qDebug() << "Play Blackjack button clicked!";
-    if (!blackjackWindow) {
+    if (!blackjackWindow) { //only creates a new Blackjack window if one doesn't exist
         qDebug() << "Creating blackjack game";
         auto blackjack = GameFactory::createBlackjack();
         manager.setGame(std::move(blackjack));
-        manager.startRound();
+        manager.startRound(); //gives the game to the object to be managed
         qDebug() << "Creating blackjack window";
+
         blackjackWindow = new BlackjackWindow(
             manager,
             this
@@ -37,6 +46,7 @@ void MainWindow::openBlackjack()
             this,
             &MainWindow::blackjackRoundFinished
             );
+
         blackjackWindow->setWindowFlag(Qt::Window, true);
         connect(
             blackjackWindow,
@@ -66,12 +76,38 @@ void MainWindow::openBlackjack()
     blackjackWindow->activateWindow();
     this->hide();
 }
+
+void MainWindow::openStatistics()
+{
+    if (statisticsWindow != nullptr) {
+        statisticsWindow->show();
+        statisticsWindow->raise();
+        statisticsWindow->activateWindow();
+        return;
+    }
+    statisticsWindow = new StatisticsWindow(storage, this);
+    statisticsWindow->setWindowFlag(Qt::Window, true);
+    statisticsWindow->setAttribute(Qt::WA_DeleteOnClose);
+    connect(statisticsWindow,
+            &StatisticsWindow::backRequested,
+            statisticsWindow,
+            &QWidget::close);
+    connect(statisticsWindow,
+            &QObject::destroyed,
+            this,
+            [this]() {
+                statisticsWindow = nullptr;
+                this->show();
+            });
+    statisticsWindow->show();
+    this->hide();
+}
 void MainWindow::openPoker()
 {
     qDebug() << "Play Poker button clicked!";
-    if (!pokerWindow) {
+    if (!pokerWindow) { // creates Poker windo w if it doesn't exist already
         qDebug() << "Creating Poker game";
-        auto poker = GameFactory::createPoker();
+        auto poker = GameFactory::createPoker(); //create the poker game
         manager.setGame(std::move(poker));
         manager.startRound();
         pokerWindow = new PokerWindow(manager, this);
@@ -82,8 +118,8 @@ void MainWindow::openPoker()
             &MainWindow::pokerRoundFinished
             );
 
-        // Make PokerWindow a separate window
-        pokerWindow->setWindowFlag(Qt::Window, true);
+
+        pokerWindow->setWindowFlag(Qt::Window, true); // Make PokerWindow a separate window
         connect(
             pokerWindow,
             &GameWindow::backRequested,
@@ -116,7 +152,6 @@ void MainWindow::openPoker()
     pokerWindow->activateWindow();
     this->hide();
 }
-
 
 void MainWindow::openBaccarat()
 {

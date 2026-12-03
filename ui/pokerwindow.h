@@ -36,8 +36,11 @@ private slots:
     void onMainMenu();
     void onCall();
     void onRaise();
+    void onViewRules();
 
 private:
+    static constexpr int CARD_WIDTH = 60;
+    static constexpr int CARD_HEIGHT = 85;
     Ui::PokerWindow* ui;
     GameManager& manager; //GameManager is also in charge of Poker
     Poker& game() const {
@@ -64,7 +67,12 @@ private:
         const QPoint& target,
         bool faceUp,
         std::function<void()> onFinished = nullptr);
-
+    QPoint calculateCardPosition(
+        QWidget* container,
+        int cardIndex,
+        int totalCards
+        ) const;
+    void updateHandStatistics();
     void displayInitialCards();
     void displayNewCommunityCards();
     void afterBettingAction();
