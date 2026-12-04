@@ -1,5 +1,4 @@
 #include "SQLiteStorage.h"
-
 #include <QSqlQuery>
 #include <QSqlError>
 #include <QVariant>
@@ -50,6 +49,17 @@ bool SQLiteStorage::initialize()
         qWarning() << query.lastError().text();
         return false;
     }
+    if (!query.exec(
+            "CREATE TABLE IF NOT EXISTS player_bank ("
+            "player_id INTEGER PRIMARY KEY, "
+            "balance INTEGER NOT NULL DEFAULT 10000000, "
+            "CHECK(balance >= 0)"
+            ")"
+            )) {
+        qWarning() << query.lastError().text();
+
+        return false;
+    }
 
     if (!query.exec(
             "CREATE TABLE IF NOT EXISTS game_results ("
@@ -65,13 +75,66 @@ bool SQLiteStorage::initialize()
         qWarning() << query.lastError().text();
         return false;
     }
-
-    // Create a default player for single-player mode
+    qDebug() << "Database initialized successfully";
+    qDebug() << "Database location:" << db.databaseName();
+    qDebug() << "Database open:" << db.isOpen();
+    qDebug() << "Database tables:" << db.tables();
     if (!query.exec(
             "INSERT OR IGNORE INTO players "
             "(player_id, username) "
             "VALUES (1, 'Player1')"
             )) {
+        qWarning() << query.lastError().text();
+        return false;
+    }
+
+    return true;
+}
+
+bool SQLiteStorage::changeBalance(
+    int playerId,
+    std::int64_t amount)
+{
+    QSqlQuery query(db);
+
+    if (!query.prepare(
+            "UPDATE player_bank "
+            "SET balance = balance + :amount "
+            "WHERE player_id = :playerId "
+            "AND balance + :amount >= 0"
+            )) {
+        return false;
+    }
+
+    query.bindValue(
+        ":amount",
+        static_cast<qlonglong>(amount)
+        );
+
+    query.bindValue(":playerId", playerId);
+
+    if (!query.exec()) {
+        qWarning() << query.lastError().text();
+        return false;
+    }
+
+    return query.numRowsAffected() == 1;
+}
+bool SQLiteStorage::initializeBank(int playerId)
+{
+    QSqlQuery query(db);
+
+    if (!query.prepare(
+            "INSERT INTO player_bank (player_id, balance) "
+            "VALUES (:playerId, 10000000) "
+            "ON CONFLICT(player_id) DO NOTHING"
+            )) {
+        return false;
+    }
+
+    query.bindValue(":playerId", playerId);
+
+    if (!query.exec()) {
         qWarning() << query.lastError().text();
         return false;
     }
@@ -127,7 +190,37 @@ bool SQLiteStorage::recordResult(
 
     return true;
 }
+std::int64_t SQLiteStorage::getBalance(
+    int playerId) const
+{
+    QSqlQuery query(db);
 
+    if (!query.prepare(
+            "SELECT balance "
+            "FROM player_bank "
+            "WHERE player_id = :playerId"
+            )) {
+        throw std::runtime_error(
+            query.lastError().text().toStdString()
+            );
+    }
+
+    query.bindValue(":playerId", playerId);
+
+    if (!query.exec()) {
+        throw std::runtime_error(
+            query.lastError().text().toStdString()
+            );
+    }
+
+    if (!query.next()) {
+        throw std::runtime_error(
+            "Player bank account not found"
+            );
+    }
+
+    return query.value(0).toLongLong();
+}
 PlayerStats SQLiteStorage::getStatistics(
     int playerId,
     const std::string& gameType) const

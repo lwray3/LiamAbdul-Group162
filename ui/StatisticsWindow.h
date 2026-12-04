@@ -28,7 +28,7 @@ public:
 
 private slots:
     void updateStatistics();
-
+    void onMainMenu();
 signals:
     void backRequested();
 };

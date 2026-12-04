@@ -3,11 +3,12 @@
 #include "TutorialBuilder.h"
 
 Blackjack::Blackjack() { //constuctor
-    startRound();
+    startRound(RoundConfig());
 }
 
 // Deal the initial cards
-void Blackjack::startRound() {
+void Blackjack::startRound(const RoundConfig& config) {
+    currentBet = config.initialBet;
     player.clearHand();
     dealer.clearHand();
 
@@ -46,6 +47,105 @@ CardPtr Blackjack::hit() // Player requests another card
     return new_card; // Automatically stand if the player reaches 21
 }
 
+bool Blackjack::performAction(
+    const GameAction& action)
+{
+    if (action.id == "hit" && canHit()) {
+        hit();
+        return true;
+    }
+
+    if (action.id == "dealerShouldHit" && canHit()) {
+        dealerShouldHit();
+        return true;
+    }
+
+    if (action.id == "stand" && canStand()) {
+        stand();
+        return true;
+    }
+
+    if (action.id == "dealerHit" &&
+        !isRoundOver() &&
+        isDealerTurn() &&
+        dealerShouldHit()) {
+
+        dealerHit();
+        return true;
+    }
+
+    if (action.id == "finishRound" &&
+        !isRoundOver() &&
+        isDealerTurn() &&
+        !dealerShouldHit()) {
+
+        finishRound();
+        return true;
+    }
+
+
+    return false;
+}
+
+std::vector<ActionInfo>
+Blackjack::getAvailableActions() const
+{
+    std::vector<ActionInfo> actions;
+
+    if (canHit()) {
+        actions.push_back({"hit", "Hit"});
+    }
+
+    if (canStand()) {
+        actions.push_back({"stand", "Stand"});
+    }
+
+    return actions;
+}
+
+
+GameSnapshot Blackjack::getSnapshot() const
+{
+    GameSnapshot snapshot;
+    snapshot.gameName = "Blackjack";
+    snapshot.roundOver = isRoundOver();
+    snapshot.dealerTurn = isDealerTurn();
+    snapshot.result = getRoundResult();
+
+    snapshot.dealerShouldHit =
+        !isRoundOver() &&
+        isDealerTurn() &&
+        dealerShouldHit();
+
+    HandSnapshot playerHand;
+
+    playerHand.id = "player";
+    playerHand.name = "Player";
+    playerHand.cards = getPlayer().getHand();
+    playerHand.score = getPlayerScore();
+
+    snapshot.hands.push_back(playerHand);
+
+    HandSnapshot dealerHand;
+
+    dealerHand.id = "dealer";
+    dealerHand.name = "Dealer";
+    dealerHand.cards = getDealer().getHand();
+
+    if (isRoundOver() || isDealerTurn()) {
+        dealerHand.score = getDealerScore();
+    }
+    else if (dealerHand.cards.size() > 1) {
+        dealerHand.cards[1] = nullptr;
+    }
+
+
+
+    snapshot.hands.push_back(dealerHand);
+
+    return snapshot;
+}
+
 void Blackjack::stand()// Player stands, dealer draws until reaching 17
 {
     if (!canStand()) {
@@ -55,10 +155,61 @@ void Blackjack::stand()// Player stands, dealer draws until reaching 17
     dealerTurn = true;
 }
 
+std::string Blackjack::getHouseAdvantageExplanation() const
+{
+    return
+        "WHY DOES THE HOUSE HAVE AN ADVANTAGE?\n\n"
+
+        "1. The player acts before the dealer.\n"
+        "If the player exceeds 21, they immediately lose, "
+        "even if the dealer would have busted afterward.\n\n"
+
+        "2. Casino rules favour the house.\n"
+        "Rules concerning dealer actions, Blackjack payouts "
+        "and doubling restrictions affect the house edge.\n\n"
+
+        "3. Perfect strategy does not guarantee profit.\n"
+        "Even when using optimal basic strategy, many casino "
+        "Blackjack games retain a house edge of approximately "
+        "0.5% or more, depending on the rules.\n\n"
+
+        "4. Repeated gambling increases financial exposure.\n"
+        "Although players can win individual rounds, the "
+        "negative expected return produces an average "
+        "financial loss over repeated bets.\n\n"
+
+        "Blackjack should be treated as entertainment, "
+        "not as a reliable way to earn money.";
+}
+
 RoundResult Blackjack::getRoundResult() const {
     return result;
 }
 
+RoundSettlement Blackjack::getSettlement() const
+{
+    RoundSettlement settlement;
+
+    if (!isRoundOver()) {
+        return settlement;
+    }
+
+    settlement.result = getRoundResult();
+
+    settlement.totalWagered = currentBet;
+
+    if (settlement.result == RoundResult::Win) {
+        settlement.payout = currentBet * 2;
+    }
+    else if (settlement.result == RoundResult::Tie) {
+        settlement.payout = currentBet;
+    }
+    else {
+        settlement.payout = 0;
+    }
+
+    return settlement;
+}
 std::string Blackjack::getGameName() const {
     return "Blackjack";
 }
@@ -70,6 +221,7 @@ const Player& Blackjack::getPlayer() const {// Return the player
 const Player& Blackjack::getDealer() const {// Return the dealer
     return dealer;
 }
+
 
 int Blackjack::getPlayerScore() const {
     return calcScore(player.getHand());
@@ -245,7 +397,7 @@ int Blackjack::calcScore(const std::vector<CardPtr>& hand) const // Calculate th
 }
 
 void Blackjack::reset() { // Reset the game
-    startRound();
+    startRound(RoundConfig());
 }
 
 // Console version of Blackjack

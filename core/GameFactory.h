@@ -1,28 +1,32 @@
 #ifndef GAMEFACTORY_H
 #define GAMEFACTORY_H
 
+#include "IGameCreator.h"
+
+#include <unordered_map>
 #include <memory>
+#include <string>
+#include <vector>
 
-#include "IGame.h"
-#include "Blackjack.h"
-#include "Poker.h"
-#include "Baccarat.h"
-
-enum class GameType {
-    Blackjack,
-    Poker,
-    Baccarat
-};
-
-class GameFactory {
+class GameFactory
+{
 public:
-    static std::unique_ptr<IGame> createGame(
-        GameType type
+    void registerCreator(
+        const std::string& gameName,
+        std::unique_ptr<IGameCreator> creator
         );
 
-    static std::unique_ptr<Blackjack> createBlackjack();
-    static std::unique_ptr<Poker> createPoker();
-    static std::unique_ptr<Baccarat> createBaccarat();
+    std::unique_ptr<IGame> createGame(
+        const std::string& gameName
+        ) const;
+
+    std::vector<std::string> getAvailableGames() const;
+
+private:
+    std::unordered_map<
+        std::string,
+        std::unique_ptr<IGameCreator>
+        > creators;
 };
 
 #endif

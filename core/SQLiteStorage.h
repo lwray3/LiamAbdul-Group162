@@ -13,7 +13,16 @@ public:
     SQLiteStorage();
 
     bool initialize() override;
+    bool initializeBank(int playerId) override;
 
+    std::int64_t getBalance(
+        int playerId
+        ) const override;
+
+    bool changeBalance(
+        int playerId,
+        std::int64_t amount
+        ) override;
     bool recordResult(
         int playerId,
         const std::string& gameType,

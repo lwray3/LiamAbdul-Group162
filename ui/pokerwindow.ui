@@ -95,10 +95,10 @@
   <widget class="QLabel" name="playerHandLabel">
    <property name="geometry">
     <rect>
-     <x>320</x>
-     <y>380</y>
-     <width>240</width>
-     <height>70</height>
+     <x>310</x>
+     <y>370</y>
+     <width>261</width>
+     <height>81</height>
     </rect>
    </property>
    <property name="styleSheet">
@@ -208,24 +208,11 @@
     <string>Rules</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="Back_Button">
-   <property name="geometry">
-    <rect>
-     <x>70</x>
-     <y>30</y>
-     <width>90</width>
-     <height>29</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Back</string>
-   </property>
-  </widget>
   <widget class="QLabel" name="actionLabel">
    <property name="geometry">
     <rect>
      <x>330</x>
-     <y>340</y>
+     <y>330</y>
      <width>200</width>
      <height>30</height>
     </rect>
@@ -256,10 +243,10 @@
   <widget class="QLabel" name="dealerHandLabel">
    <property name="geometry">
     <rect>
-     <x>330</x>
+     <x>310</x>
      <y>70</y>
-     <width>240</width>
-     <height>70</height>
+     <width>261</width>
+     <height>81</height>
     </rect>
    </property>
    <property name="styleSheet">
@@ -346,19 +333,6 @@
     </rect>
    </property>
   </widget>
-  <widget class="QLabel" name="playerBetLabel">
-   <property name="geometry">
-    <rect>
-     <x>670</x>
-     <y>330</y>
-     <width>63</width>
-     <height>20</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Bet Label</string>
-   </property>
-  </widget>
   <widget class="QLabel" name="winProbabilityLabel">
    <property name="geometry">
     <rect>
@@ -372,28 +346,6 @@
     <string>Win %</string>
    </property>
   </widget>
-  <zorder>Back_Button</zorder>
-  <zorder>TitleLabel</zorder>
-  <zorder>CommunityCardsLabel</zorder>
-  <zorder>CommunityCardsDisplay</zorder>
-  <zorder>playerHandLabel</zorder>
-  <zorder>CheckButton</zorder>
-  <zorder>CallButton</zorder>
-  <zorder>RaiseButton</zorder>
-  <zorder>FoldButton</zorder>
-  <zorder>AllInButton</zorder>
-  <zorder>playerChipsLabel</zorder>
-  <zorder>RulesButton</zorder>
-  <zorder>actionLabel</zorder>
-  <zorder>dealerChipsLabel</zorder>
-  <zorder>dealerHandLabel</zorder>
-  <zorder>potLabel</zorder>
-  <zorder>playAgainButton</zorder>
-  <zorder>mainMenuButton</zorder>
-  <zorder>BetButton</zorder>
-  <zorder>raiseAmountSpinBox</zorder>
-  <zorder>playerBetLabel</zorder>
-  <zorder>winProbabilityLabel</zorder>
  </widget>
  <resources/>
  <connections/>
