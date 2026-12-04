@@ -10,7 +10,6 @@
 #include <utility>
 #include <vector>
 
-// Create deterministic hands without using the shuffled game deck.
 static std::vector<CardPtr> makePokerHand(
     std::initializer_list<std::pair<Rank, Suit>> cards)
 {
@@ -23,7 +22,6 @@ static std::vector<CardPtr> makePokerHand(
     return hand;
 }
 
-// 1. Factory should create a real Poker instance.
 TEST(PokerTest, FactoryCreatesPokerGame)
 {
     auto game = GameFactory::createPoker();
@@ -31,7 +29,6 @@ TEST(PokerTest, FactoryCreatesPokerGame)
     EXPECT_NE(dynamic_cast<Poker*>(game.get()), nullptr);
 }
 
-// 2. Two factory calls must not return the same game object.
 TEST(PokerTest, FactoryCreatesIndependentPokerInstances)
 {
     auto gameA = GameFactory::createPoker();
@@ -42,8 +39,6 @@ TEST(PokerTest, FactoryCreatesIndependentPokerInstances)
     EXPECT_NE(gameA.get(), gameB.get());
 }
 
-// 3. Starting a fresh round deals two hole cards per side,
-//    with no community cards revealed yet.
 TEST(PokerTest, NewRoundDealsCorrectCards)
 {
     Poker game;
@@ -56,13 +51,11 @@ TEST(PokerTest, NewRoundDealsCorrectCards)
     EXPECT_TRUE(game.getCommunityCards().empty());
     EXPECT_EQ(game.getPot(), 0);
 
-    // Check progresses to the flop, which reveals three shared cards.
     game.check();
     ASSERT_EQ(game.getPhase(), PokerPhase::Flop);
     EXPECT_EQ(game.getCommunityCards().size(), 3u);
 }
 
-// 4. The evaluator must distinguish all nine standard categories.
 TEST(PokerTest, RecognizesPokerHandRankings)
 {
     struct Example {
@@ -124,7 +117,6 @@ TEST(PokerTest, RecognizesPokerHandRankings)
     }
 }
 
-// 5. Stronger categories win, and the best five of seven are used.
 TEST(PokerTest, HigherRankedHandWins)
 {
     const auto flush = PokerHandEvaluator::evaluate(makePokerHand({
@@ -150,8 +142,6 @@ TEST(PokerTest, HigherRankedHandWins)
     EXPECT_EQ(bestOfSeven.category, PokerHandCategory::StraightFlush);
 }
 
-// 6. Suits do not break ties when rank and kickers are the same.
-//    This tests evaluator equality, not a randomly dealt showdown.
 TEST(PokerTest, EqualHandsProduceTie)
 {
     const auto a = PokerHandEvaluator::evaluate(makePokerHand({
@@ -170,7 +160,6 @@ TEST(PokerTest, EqualHandsProduceTie)
     EXPECT_FALSE(b < a);
 }
 
-// 7. Folding ends the round, awards the pot, and records a loss.
 TEST(PokerTest, PlayerCanFold)
 {
     Poker game;
@@ -189,9 +178,6 @@ TEST(PokerTest, PlayerCanFold)
     EXPECT_EQ(game.getDealerChips(), 1020);
 }
 
-// 8. An action after a finished round must be rejected.
-//    NOTE: The current Poker.cpp likely FAILS the raise assertions:
-//    canRaise() checks 'roundOver', but fold() only sets phase=Finished.
 TEST(PokerTest, CannotActAfterRoundEnds)
 {
     Poker game;
@@ -207,12 +193,10 @@ TEST(PokerTest, CannotActAfterRoundEnds)
     EXPECT_FALSE(game.canFold());
     EXPECT_THROW(game.fold(), std::logic_error);
 
-    // These assertions expose an actual lifecycle bug if they fail.
     EXPECT_FALSE(game.canRaise(20));
     EXPECT_THROW(game.raise(20), std::logic_error);
 }
 
-// 9. Reset starts a fresh round after folding.
 TEST(PokerTest, ResetAllowsNewRound)
 {
     Poker game;
@@ -232,3 +216,21 @@ TEST(PokerTest, ResetAllowsNewRound)
     EXPECT_EQ(game.getPot(), 0);
     EXPECT_EQ(game.getCurrentBet(), 0);
 }
+
+TEST(PokerTest, CannotBetMoreChipsThanAvailable)
+{
+    Poker game;
+
+    int invalidBet = game.getPlayerChips() + 1;
+
+    EXPECT_FALSE(game.canBet(invalidBet));
+
+    EXPECT_THROW(
+        game.bet(invalidBet),
+        std::logic_error
+        );
+
+    EXPECT_EQ(game.getPlayerChips(), 1000);
+    EXPECT_EQ(game.getPot(), 0);
+}
+

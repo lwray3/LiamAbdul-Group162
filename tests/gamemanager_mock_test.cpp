@@ -12,9 +12,7 @@
 using ::testing::_;
 using ::testing::Return;
 
-// ========================================
-// Mock implementation of IDataStorage
-// ========================================
+
 
 class MockDataStorage : public IDataStorage
 {
@@ -44,9 +42,6 @@ public:
     );
 };
 
-// ========================================
-// TEST 1: No active game = no save
-// ========================================
 
 TEST(GameManagerMockTest, NoGameDoesNotWrite)
 {
@@ -61,9 +56,6 @@ TEST(GameManagerMockTest, NoGameDoesNotWrite)
     EXPECT_FALSE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 2: Active round must not be saved
-// ========================================
 
 TEST(GameManagerMockTest, ActiveRoundDoesNotWrite)
 {
@@ -83,9 +75,6 @@ TEST(GameManagerMockTest, ActiveRoundDoesNotWrite)
     EXPECT_FALSE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 3: Completed round saved once
-// ========================================
 
 TEST(GameManagerMockTest, CompletedRoundSavedExactlyOnce)
 {
@@ -99,12 +88,10 @@ TEST(GameManagerMockTest, CompletedRoundSavedExactlyOnce)
 
     ASSERT_NE(poker, nullptr);
 
-    // Folding ends the round with a loss.
     poker->fold();
 
     ASSERT_TRUE(manager.isRoundOver());
 
-    // Verify exact arguments AND call count.
     EXPECT_CALL(
         storage,
         recordResult(
@@ -118,13 +105,9 @@ TEST(GameManagerMockTest, CompletedRoundSavedExactlyOnce)
 
     EXPECT_TRUE(manager.recordRoundResult());
 
-    // Must not save the same result again.
     EXPECT_TRUE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 4: Failed save can be retried
-// ========================================
 
 TEST(GameManagerMockTest, FailedSaveCanBeRetried)
 {
@@ -140,8 +123,7 @@ TEST(GameManagerMockTest, FailedSaveCanBeRetried)
 
     poker->fold();
 
-    // First storage call fails.
-    // Second storage call succeeds.
+
     EXPECT_CALL(
         storage,
         recordResult(
@@ -158,14 +140,9 @@ TEST(GameManagerMockTest, FailedSaveCanBeRetried)
 
     EXPECT_TRUE(manager.recordRoundResult());
 
-    // The successful result is now recorded.
-    // No third database call should occur.
     EXPECT_TRUE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 5: Restart allows another save
-// ========================================
 
 TEST(GameManagerMockTest, RestartAllowsAnotherResult)
 {
@@ -179,8 +156,6 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
 
     ASSERT_NE(poker, nullptr);
 
-    // We expect two successful saves:
-    // one for each completed round.
     EXPECT_CALL(
         storage,
         recordResult(
@@ -192,17 +167,14 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
         .Times(2)
         .WillRepeatedly(Return(true));
 
-    // First round.
     poker->fold();
     ASSERT_TRUE(manager.isRoundOver());
     EXPECT_TRUE(manager.recordRoundResult());
 
-    // Restart the game.
     manager.restartRound();
 
     ASSERT_FALSE(manager.isRoundOver());
 
-    // Second round.
     poker->fold();
     ASSERT_TRUE(manager.isRoundOver());
     EXPECT_TRUE(manager.recordRoundResult());
@@ -244,10 +216,6 @@ public:
     );
 };
 
-// ========================================
-// TEST 6: Unfinished game cannot be saved
-// ========================================
-
 TEST(GameManagerMockTest, MockUnfinishedGameDoesNotSave)
 {
     ::testing::StrictMock<MockDataStorage> storage;
@@ -270,9 +238,6 @@ TEST(GameManagerMockTest, MockUnfinishedGameDoesNotSave)
     EXPECT_FALSE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 7: Verify interaction order
-// ========================================
 
 TEST(GameManagerMockTest, MockGameResultSavedInCorrectOrder)
 {
@@ -289,19 +254,15 @@ TEST(GameManagerMockTest, MockGameResultSavedInCorrectOrder)
     {
         ::testing::InSequence sequence;
 
-        // 1. Check whether the round finished.
         EXPECT_CALL(*mockGame, isRoundOver())
             .WillOnce(::testing::Return(true));
 
-        // 2. Read the result.
         EXPECT_CALL(*mockGame, getRoundResult())
             .WillOnce(::testing::Return(RoundResult::Win));
 
-        // 3. Retrieve the game name.
         EXPECT_CALL(*mockGame, getGameName())
             .WillOnce(::testing::Return(std::string("Poker")));
 
-        // 4. Save the exact result to storage.
         EXPECT_CALL(
             storage,
             recordResult(1, "Poker", RoundResult::Win)
@@ -312,10 +273,6 @@ TEST(GameManagerMockTest, MockGameResultSavedInCorrectOrder)
     EXPECT_TRUE(manager.recordRoundResult());
 }
 
-// ========================================
-// TEST 8: Finished game with no result
-// must not write to storage
-// ========================================
 
 TEST(GameManagerMockTest, NoResultDoesNotWrite)
 {

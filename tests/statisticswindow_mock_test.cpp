@@ -17,8 +17,6 @@
 using ::testing::Return;
 using ::testing::StrictMock;
 
-// Create a Qt application for widget testing.
-// No visible window is needed.
 void ensureQtApplication()
 {
     qputenv("QT_QPA_PLATFORM", QByteArray("offscreen"));
@@ -30,7 +28,6 @@ void ensureQtApplication()
     static QApplication app(argc, argv);
 }
 
-// Mock the storage interface rather than SQLite.
 class MockStatisticsStorage : public IDataStorage
 {
 public:
@@ -51,7 +48,6 @@ public:
     );
 };
 
-// Helper for checking displayed values.
 void expectStatisticsLabel(
     StatisticsWindow& window,
     const char* objectName,
@@ -64,9 +60,6 @@ void expectStatisticsLabel(
     EXPECT_EQ(label->text(), expected) << objectName;
 }
 
-// ========================================
-// TEST 1: Opening loads all-game statistics
-// ========================================
 
 TEST(StatisticsWindowMockTest, LoadsAllGamesOnOpening)
 {
@@ -110,9 +103,6 @@ TEST(StatisticsWindowMockTest, LoadsAllGamesOnOpening)
         window, "tiePercentageLabel", "20.00%");
 }
 
-// ========================================
-// TEST 2: Selecting Poker queries Poker only
-// ========================================
 
 TEST(StatisticsWindowMockTest, FilterQueriesSelectedGame)
 {
@@ -161,9 +151,6 @@ TEST(StatisticsWindowMockTest, FilterQueriesSelectedGame)
         window, "winPercentageLabel", "66.67%");
 }
 
-// ========================================
-// TEST 3: No games displays 0% safely
-// ========================================
 
 TEST(StatisticsWindowMockTest, ZeroGamesDisplaysZeroPercentages)
 {
@@ -195,9 +182,6 @@ TEST(StatisticsWindowMockTest, ZeroGamesDisplaysZeroPercentages)
         window, "tiePercentageLabel", "0.00%");
 }
 
-// ========================================
-// TEST 4: Switching back restores all games
-// ========================================
 
 TEST(StatisticsWindowMockTest, SwitchingBackRestoresAllGames)
 {
