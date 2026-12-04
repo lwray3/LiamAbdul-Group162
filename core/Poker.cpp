@@ -7,16 +7,19 @@
 
 Poker::Poker()
 {
-    startRound(); // Initialize the game by starting the first round
+    startRound(RoundConfig()); // Initialize the game by starting the first round
 }
 
-void Poker::startRound()
+void Poker::startRound(const RoundConfig& config)
 {
+    currentBet = config.initialBet;
     player.clearHand(); // Clear the player's cards from the previous round
     dealer.clearHand(); // Clear the dealer's cards
     communityCards.clear();
     deck.reset();
     deck.shuffle();
+    totalPlayerBet = 0;
+    playerPayout = 0;
 
     phase = PokerPhase::PreFlop; // Set the initial phase to PreFlop
     result = PokerResult::None; // Reset the previous round's result
@@ -33,6 +36,207 @@ void Poker::startRound()
         player.addCard(deck.dealCard());
         dealer.addCard(deck.dealCard());
     }
+}
+
+RoundSettlement Poker::getSettlement() const
+{
+    RoundSettlement settlement;
+
+    if (!isRoundOver()) {
+        return settlement;
+    }
+
+    settlement.result = getRoundResult();
+
+    settlement.totalWagered = totalPlayerBet;
+
+    settlement.payout = playerPayout;
+
+    return settlement;
+}
+
+bool Poker::performAction(const GameAction& action)
+{
+    if (isRoundOver() || !playerTurn) {
+        return false;
+    }
+
+    if (action.id == "check" && canCheck()) {
+        check();
+        return true;
+    }
+
+    if (action.id == "call" && canCall()) {
+        call();
+        return true;
+    }
+
+    if (action.id == "fold" && canFold()) {
+        fold();
+        return true;
+    }
+
+    if (action.id == "raise" &&
+        canRaise(action.amount)) {
+
+        raise(action.amount);
+        return true;
+    }
+
+    if (action.id == "bet" &&
+        canBet(action.amount)) {
+
+        bet(action.amount);
+        return true;
+    }
+
+    return false;
+}
+
+GameSnapshot Poker::getSnapshot() const
+{
+    GameSnapshot snapshot;
+
+    snapshot.gameName = "Poker";
+    snapshot.roundOver = isRoundOver();
+    snapshot.result = getRoundResult();
+
+    // Player's hand
+    HandSnapshot playerHand;
+
+    playerHand.id = "player";
+    playerHand.name = "Player";
+    playerHand.cards = getPlayer().getHand();
+
+    snapshot.hands.push_back(playerHand);
+
+    // Dealer's hand
+    HandSnapshot dealerHand;
+
+    dealerHand.id = "dealer";
+    dealerHand.name = "Computer";
+    dealerHand.cards = getDealer().getHand();
+
+    snapshot.hands.push_back(dealerHand);
+
+    // Community cards
+    HandSnapshot communityHand;
+
+    communityHand.id = "community";
+    communityHand.name = "Community Cards";
+    communityHand.cards = getCommunityCards();
+
+    snapshot.hands.push_back(communityHand);
+
+    // Betting information
+    snapshot.amounts["pot"] = getPot();
+    snapshot.amounts["currentBet"] = getCurrentBet();
+    snapshot.amounts["playerChips"] = getPlayerChips();
+    snapshot.amounts["dealerChips"] = getDealerChips();
+    snapshot.amounts["minimumRaise"] = minimumRaise;
+    snapshot.amounts["playerBet"] = playerBet;
+
+    // Poker-specific statistics
+    if (player.getHand().size() == 2) {
+
+        PokerStats handStats = getHandStatistics();
+
+        snapshot.handStatistics["winProbability"] =
+            handStats.winProbability;
+    }
+
+    // Hand rankings
+    if (communityCards.size() == 5 &&
+        playerHand.cards.size() == 2 &&
+        dealerHand.cards.size() == 2) {
+
+        snapshot.details["playerHandRank"] =
+            PokerHandEvaluator::categoryName(
+                getPlayerHandRank().category
+                );
+
+        if (isRoundOver()) {
+            snapshot.details["dealerHandRank"] =
+                PokerHandEvaluator::categoryName(
+                    getDealerHandRank().category
+                    );
+        }
+    }
+
+
+
+    // Round result
+    if (isRoundOver()) {
+        switch (getRoundResult()) {
+        case RoundResult::Win:
+            snapshot.message = "Player wins!";
+            break;
+
+        case RoundResult::Loss:
+            snapshot.message = "Computer wins!";
+            break;
+
+        case RoundResult::Tie:
+            snapshot.message = "It's a tie!";
+            break;
+
+        default:
+            break;
+        }
+    }
+    snapshot.result = getRoundResult();
+
+    if (communityCards.size() == 5 &&
+        player.getHand().size() == 2 &&
+        dealer.getHand().size() == 2) {
+
+        const auto playerRank = getPlayerHandRank();
+
+        snapshot.details["playerHandRank"] =
+            PokerHandEvaluator::categoryName(
+                playerRank.category
+                );
+
+        if (isRoundOver()) {
+
+            const auto dealerRank = getDealerHandRank();
+
+            snapshot.details["dealerHandRank"] =
+                PokerHandEvaluator::categoryName(
+                    dealerRank.category
+                    );
+        }
+    }
+    return snapshot;
+}
+std::string Poker::getHouseAdvantageExplanation() const
+{
+    return
+        "HOW DOES THE CASINO PROFIT FROM POKER?\n\n"
+
+        "1. Casinos collect a rake.\n"
+        "In traditional casino Poker, the casino takes a "
+        "portion of eligible pots or charges participation "
+        "fees, regardless of which player wins.\n\n"
+
+        "2. Players compete against other players.\n"
+        "Experienced opponents may have a significant "
+        "advantage over inexperienced players.\n\n"
+
+        "3. Skill does not eliminate financial risk.\n"
+        "Even experienced players can experience substantial "
+        "losses because of randomness and variance.\n\n"
+
+        "4. Repeated fees reduce player returns.\n"
+        "The rake removes money from the player pool, making "
+        "Poker collectively negative-sum for the players.\n\n"
+
+        "5. Short-term success does not guarantee profit.\n"
+        "Winning several hands does not mean that future "
+        "hands will be profitable.\n\n"
+
+        "Poker should be treated as entertainment rather "
+        "than a guaranteed source of income.";
 }
 
 PokerStats Poker::getHandStatistics() const {
@@ -101,6 +305,7 @@ bool Poker::canCheck() const
     return !isRoundOver(); // Allow checking as long as the round has not finished
 }
 
+
 bool Poker::canRaise(int raiseAmount) const
 {
     if (roundOver || !playerTurn) { // Cannot raise if the round is over or it is not the player's turn
@@ -115,7 +320,7 @@ bool Poker::canRaise(int raiseAmount) const
 }
 
 void Poker::reset() {
-    startRound(); // Restart the game by resetting the cards, deck, phase, and pot
+    startRound(RoundConfig()); // Restart the game by resetting the cards, deck, phase, and pot
 }
 
 void Poker::raise(int raiseAmount)
@@ -322,6 +527,57 @@ int Poker::getPlayerChips() const {
 
 int Poker::getDealerChips() const {
     return dealerChips;
+}
+
+std::vector<ActionInfo> Poker::getAvailableActions() const
+{
+    std::vector<ActionInfo> actions;
+
+    if (isRoundOver() || !playerTurn) {
+        return actions;
+    }
+
+    if (canCheck()) {
+        actions.push_back({"check", "Check"});
+    }
+
+    Money minimumBet = BET_AMOUNT;
+    Money maximumBet = std::min(playerChips, dealerChips);
+
+    if (maximumBet >= minimumBet && canBet(minimumBet)) {
+        actions.push_back({
+            "bet",
+            "Bet",
+            true,
+            minimumBet,
+            maximumBet
+        });
+    }
+
+    if (canCall()) {
+        actions.push_back({"call", "Call"});
+    }
+
+    if (canFold()) {
+        actions.push_back({"fold", "Fold"});
+    }
+
+    Money amountToCall = currentBet - playerBet;
+
+    Money maximumRaise = playerChips - amountToCall;
+
+    if (maximumRaise >= minimumRaise &&
+        canRaise(minimumRaise)) {
+
+        actions.push_back({
+            "raise",
+            "Raise",
+            true,
+            minimumRaise,
+            maximumRaise
+        });
+    }
+    return actions;
 }
 
 const Player& Poker::getPlayer() const {

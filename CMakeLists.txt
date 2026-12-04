@@ -68,6 +68,19 @@ qt_add_executable(CasinoGame_3307
     core/RulesTutorial.h
     core/RulesTutorial.cpp
     core/PokerStatistics.cpp
+    core/IGameCreator.h
+    core/BlackjackCreator.h
+    core/PokerCreator.h
+    core/GameRegistration.h
+    core/GameRegistration.cpp
+    core/BaccaratCreator.h
+    core/GameAction.h
+    core/ActionInfo.h
+    core/GameSnapshot.h
+    core/BankAccount.h
+    core/BankAccount.cpp
+    core/RoundSettlement.h
+    core/RoundConfig.h
 
 )
 

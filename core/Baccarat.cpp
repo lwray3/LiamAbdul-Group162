@@ -5,11 +5,84 @@
 
 Baccarat::Baccarat()
 {
-    startRound();
+    startRound(RoundConfig());
 }
 
-void Baccarat::startRound() //starts the round right when the
+GameSnapshot Baccarat::getSnapshot() const
 {
+    GameSnapshot snapshot;
+
+    snapshot.gameName = "Baccarat";
+    snapshot.roundOver = isRoundOver();
+    snapshot.result = getRoundResult();
+
+    // Player's hand
+    HandSnapshot playerHand;
+
+    playerHand.id = "player";
+    playerHand.name = "Player";
+    playerHand.cards = player.getHand();
+
+    if (!playerHand.cards.empty()) {
+        playerHand.score = getPlayerScore();
+    }
+
+    snapshot.hands.push_back(playerHand);
+
+    // Banker's hand
+    HandSnapshot bankerHand;
+
+    bankerHand.id = "banker";
+    bankerHand.name = "Banker";
+    bankerHand.cards = banker.getHand();
+
+    if (!bankerHand.cards.empty()) {
+        bankerHand.score = getBankerScore();
+    }
+
+    snapshot.hands.push_back(bankerHand);
+
+    // Betting information
+    snapshot.amounts["currentBet"] = currentBet;
+
+    // Round result message
+    if (isRoundOver()) {
+        if (snapshot.result == RoundResult::Win) {
+            snapshot.message = "Player wins!";
+        }
+        else if (snapshot.result == RoundResult::Loss) {
+            snapshot.message = "Banker wins!";
+        }
+        else if (snapshot.result == RoundResult::Tie) {
+            snapshot.message = "It's a tie!";
+        }
+    }
+
+    return snapshot;
+}
+
+std::vector<ActionInfo> Baccarat::getAvailableActions() const
+{
+    std::vector<ActionInfo> actions;
+
+    if (isRoundOver()) {
+        return actions;
+    }
+
+    actions.push_back({
+        "deal",
+        "Deal",
+        false,
+        0,
+        0
+    });
+
+    return actions;
+}
+
+void Baccarat::startRound(const RoundConfig& config) //starts the round right when the
+{
+    currentBet = config.initialBet;
     player.clearHand(); //
     banker.clearHand();
 
@@ -23,6 +96,20 @@ void Baccarat::startRound() //starts the round right when the
     banker.addCard(deck.dealCard());
 
     roundOver = false;
+}
+
+bool Baccarat::performAction(const GameAction& action)
+{
+    if (isRoundOver()) {
+        return false;
+    }
+
+    if (action.id == "deal") {
+        playRound();
+        return true;
+    }
+
+    return false;
 }
 
 int Baccarat::calcScore(
@@ -46,7 +133,84 @@ int Baccarat::calcScore(
 
     return total % 10;
 }
+RoundSettlement Baccarat::getSettlement() const
+{
+    RoundSettlement settlement;
 
+    if (!isRoundOver()) {
+        return settlement;
+    }
+
+    settlement.result = getRoundResult();
+
+    settlement.totalWagered = currentBet;
+
+    if (settlement.result == RoundResult::Win) {
+        settlement.payout = currentBet * 2;
+    }
+    else if (settlement.result == RoundResult::Tie) {
+        settlement.payout = currentBet;
+    }
+    else {
+        settlement.payout = 0;
+    }
+
+    return settlement;
+}
+
+std::string Baccarat::getHouseAdvantageExplanation() const
+{
+    return
+        "WHY DOES THE HOUSE HAVE AN ADVANTAGE?\n\n"
+
+        "1. Baccarat is primarily a game of chance.\n"
+        "Players have little control over the outcome because "
+        "the drawing rules are predetermined.\n\n"
+
+        "2. Banker bets are subject to commission.\n"
+        "In standard Baccarat, casinos commonly charge a "
+        "5% commission on winning Banker bets.\n\n"
+
+        "3. Every standard bet has a house advantage.\n"
+        "Typical house edges for eight-deck Baccarat are:\n"
+        "Banker bet: approximately 1.06%.\n"
+        "Player bet: approximately 1.24%.\n"
+        "Tie bet paying 8 to 1: approximately 14.36%.\n\n"
+
+        "4. Previous outcomes do not guarantee future wins.\n"
+        "Winning and losing streaks do not establish a "
+        "reliable method of overcoming the house edge.\n\n"
+
+        "Baccarat is not a reliable way to make money. "
+        "Over repeated bets, the casino expects to profit.";
+}
+
+RoundResult Baccarat::getRoundResult() const
+{
+    if (!isRoundOver() ||
+        getPlayer().getHand().empty() ||
+        getBanker().getHand().empty()) {
+        return RoundResult::None;
+    }
+
+    int playerScore = getPlayerScore();
+    int bankerScore = getBankerScore();
+
+    if (playerScore > bankerScore) {
+        return RoundResult::Win;
+    }
+    else if (bankerScore > playerScore) {
+        return RoundResult::Loss;
+    }
+    else {
+        return RoundResult::Tie;
+    }
+}
+
+
+std::string Baccarat::getGameName() const {
+    return "Baccarat";
+}
 void Baccarat::playRound()
 {
     if (roundOver) {
@@ -158,14 +322,6 @@ void Baccarat::reset()
     banker.clearHand();
     deck.reset();
     roundOver = true;
-}
-
-RoundResult Baccarat::getRoundResult() const {
-    return result;
-}
-
-std::string Baccarat::getGameName() const {
-    return "Baccarat";
 }
 
 RulesTutorial Baccarat::explain_rules() const

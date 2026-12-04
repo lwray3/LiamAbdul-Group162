@@ -1,10 +1,14 @@
 #include "statisticswindow.h"
 #include "ui_statisticswindow.h"
-
+#include "baccaratwindow.h"
+#include "blackjackwindow.h"
+#include <QSqlQuery>
 #include <QComboBox>
 #include <QPushButton>
 #include <QMessageBox>
 #include <exception>
+#include "SQLiteStorage.h"
+#include <QSqlError>
 
 StatisticsWindow::StatisticsWindow(
     IDataStorage& storage,
@@ -29,12 +33,10 @@ StatisticsWindow::StatisticsWindow(
         &StatisticsWindow::updateStatistics
         );
 
-    connect(
-        ui->backButton,
-        &QPushButton::clicked,
-        this,
-        &StatisticsWindow::backRequested
-        );
+    connect(ui->mainMenuButton,
+            &QPushButton::clicked,
+            this,
+            &StatisticsWindow::onMainMenu);
 
     updateStatistics();
 }
@@ -97,6 +99,12 @@ void StatisticsWindow::updateStatistics()
             ) + "%"
         );
 }
+void StatisticsWindow::onMainMenu()
+{
+    emit backRequested();
+}
+
+
 
 
 StatisticsWindow::~StatisticsWindow()

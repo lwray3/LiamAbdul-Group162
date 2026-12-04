@@ -1,35 +1,46 @@
 #include "GameFactory.h"
 #include <stdexcept>
+#include <utility>
 
-std::unique_ptr<Blackjack> GameFactory::createBlackjack() //create a blackjack object
+void GameFactory::registerCreator(
+    const std::string& gameName,
+    std::unique_ptr<IGameCreator> creator)
 {
-    return std::make_unique<Blackjack>();
-}
-
-std::unique_ptr<Poker> GameFactory::createPoker() //create a poker object
-{
-    return std::make_unique<Poker>();
-}
-
-std::unique_ptr<Baccarat> GameFactory::createBaccarat()
-{
-    return std::make_unique<Baccarat>();
-}
-
-std::unique_ptr<IGame> GameFactory::createGame(
-    GameType type
-    )
-{
-    switch (type) {
-    case GameType::Blackjack:
-        return createBlackjack();
-
-    case GameType::Poker:
-        return createPoker();
-
-    case GameType::Baccarat:
-        return createBaccarat();
+    if (!creator) {
+        throw std::invalid_argument("Invalid game creator");
     }
 
-    throw std::invalid_argument("Invalid game type");
+    if (creators.find(gameName) != creators.end()) {
+        throw std::invalid_argument("Game already registered");
+    }
+
+    creators.emplace(gameName, std::move(creator));
+}
+
+
+std::unique_ptr<IGame> GameFactory::createGame(
+    const std::string& gameName) const
+{
+    auto it = creators.find(gameName);
+
+    if (it == creators.end()) {
+        throw std::invalid_argument(
+            "Unknown game: " + gameName
+            );
+    }
+
+    return it->second->createGame();
+}
+
+
+std::vector<std::string>
+GameFactory::getAvailableGames() const
+{
+    std::vector<std::string> games;
+
+    for (const auto& entry : creators) {
+        games.push_back(entry.first);
+    }
+
+    return games;
 }

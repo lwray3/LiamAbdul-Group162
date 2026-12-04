@@ -1,7 +1,7 @@
 
 #ifndef GAMEWINDOW_H
 #define GAMEWINDOW_H
-
+#include <functional>
 #include <QWidget>
 #include <QLabel>
 #include <QString>
@@ -30,6 +30,11 @@ public:
     void showResultMessage(const QString& message);
     void showRulesTutorial(
         const std::vector<std::string>& rules
+        );
+
+protected:
+    void setupHouseAdvantageShortcut(
+        std::function<std::string()> explanationProvider
         );
 
 signals:

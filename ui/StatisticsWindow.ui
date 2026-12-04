@@ -15,121 +15,203 @@
   </property>
   <property name="styleSheet">
    <string notr="true">QWidget#StatisticsWindow {
-        background-color: #139825;
-    }</string>
+    background-color: #144627;
+}
+
+QLabel {
+    color: white;
+    font-size: 18px;
+}
+
+QLabel#titleLabel {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: #39945a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 18px;
+}
+
+QPushButton:hover {
+    background-color: #45ad6b;
+}
+
+QPushButton:pressed {
+    background-color: #287440;
+}
+
+QComboBox {
+    background-color: #103b23;
+    color: white;
+    border: 2px solid #39945a;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 16px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #103b23;
+    color: white;
+    selection-background-color: #39945a;
+}
+
+QFrame[frameShape=&quot;6&quot;] {
+    background-color: transparent;
+    border: 2px solid #39945a;
+    border-radius: 8px;
+}
+
+QLabel#winsLabel,
+QLabel#winPercentageLabel {
+    color: #8cdda4;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+QLabel#lossesLabel,
+QLabel#lossPercentageLabel {
+    color: #ffaaaa;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+QLabel#tiesLabel,
+QLabel#tiePercentageLabel,
+QLabel#totalGamesLabel {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+}</string>
   </property>
   <widget class="QComboBox" name="gameFilterComboBox">
    <property name="geometry">
     <rect>
-     <x>30</x>
-     <y>20</y>
-     <width>76</width>
-     <height>26</height>
+     <x>460</x>
+     <y>30</y>
+     <width>321</width>
+     <height>71</height>
     </rect>
    </property>
   </widget>
   <widget class="QLabel" name="totalGamesLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>70</y>
-     <width>63</width>
-     <height>20</height>
+     <x>540</x>
+     <y>160</y>
+     <width>151</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Total Games</string>
    </property>
   </widget>
   <widget class="QLabel" name="winsLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>110</y>
-     <width>63</width>
+     <x>260</x>
+     <y>390</y>
+     <width>121</width>
      <height>20</height>
     </rect>
    </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Wins</string>
    </property>
   </widget>
   <widget class="QLabel" name="lossesLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>150</y>
-     <width>63</width>
-     <height>20</height>
+     <x>520</x>
+     <y>380</y>
+     <width>121</width>
+     <height>31</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Losses</string>
    </property>
   </widget>
   <widget class="QLabel" name="tiesLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>190</y>
-     <width>63</width>
-     <height>20</height>
+     <x>780</x>
+     <y>380</y>
+     <width>121</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Ties</string>
    </property>
   </widget>
   <widget class="QLabel" name="winPercentageLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>230</y>
-     <width>63</width>
-     <height>20</height>
+     <x>250</x>
+     <y>440</y>
+     <width>201</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>WIn Percentage</string>
    </property>
   </widget>
   <widget class="QLabel" name="tiePercentageLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>290</y>
-     <width>63</width>
-     <height>20</height>
+     <x>780</x>
+     <y>430</y>
+     <width>191</width>
+     <height>51</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Tie Percentage</string>
    </property>
   </widget>
   <widget class="QLabel" name="lossPercentageLabel">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>260</y>
-     <width>63</width>
-     <height>20</height>
+     <x>520</x>
+     <y>440</y>
+     <width>201</width>
+     <height>41</height>
     </rect>
    </property>
    <property name="text">
-    <string>TextLabel</string>
+    <string>Loss Percentage</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="backButton">
+  <widget class="QPushButton" name="mainMenuButton">
    <property name="geometry">
     <rect>
-     <x>410</x>
-     <y>50</y>
-     <width>93</width>
-     <height>29</height>
+     <x>1050</x>
+     <y>20</y>
+     <width>141</width>
+     <height>51</height>
     </rect>
    </property>
+   <property name="font">
+    <font>
+     <pointsize>-1</pointsize>
+    </font>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">    background-color: #399a5b;
+</string>
+   </property>
    <property name="text">
-    <string>PushButton</string>
+    <string>Main Menu</string>
    </property>
   </widget>
  </widget>

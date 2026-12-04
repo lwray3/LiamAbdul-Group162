@@ -5,6 +5,7 @@
 #include "Deck.h"
 #include "Player.h"
 #include "RulesTutorial.h"
+#include "RoundConfig.h"
 
 class Blackjack : public IGame {
 private:
@@ -14,15 +15,25 @@ private:
     bool dealerTurn = false;
     bool roundOver = false;
     RoundResult result = RoundResult::None;
+    Money currentBet = 0;
+
 
 public:
     Blackjack();
+    bool performAction(
+        const GameAction& action
+        ) override;
 
-    // IGame functions
-    void startRound() override;
+    std::vector<ActionInfo>
+    getAvailableActions() const override;
+
+    GameSnapshot getSnapshot() const override;
+    void startRound(const RoundConfig& config) override;
     bool dealerShouldHit() const;
+    std::string getHouseAdvantageExplanation() const override;
     RoundResult getRoundResult() const override;
     std::string getGameName() const override;
+    RoundSettlement getSettlement() const;
     CardPtr dealerHit();
     void finishRound();
     bool isDealerTurn() const;

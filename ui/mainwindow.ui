@@ -129,6 +129,19 @@
      <string>Statistics</string>
     </property>
    </widget>
+   <widget class="QLabel" name="bankBalanceLabel">
+    <property name="geometry">
+     <rect>
+      <x>650</x>
+      <y>30</y>
+      <width>121</width>
+      <height>41</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>Balance</string>
+    </property>
+   </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">

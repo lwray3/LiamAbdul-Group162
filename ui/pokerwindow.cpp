@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <utility>
 #include <QSpinBox>
+#include <algorithm>
 
 PokerWindow::PokerWindow(
     GameManager& manager,
@@ -16,19 +17,26 @@ PokerWindow::PokerWindow(
     manager(manager)
 {
     ui->setupUi(this);
+
+    setActionLabel(ui->actionLabel);
+
+    setupHouseAdvantageShortcut([this]() {
+        return this->manager.getHouseAdvantageExplanation();
+    });
+
+    ui->raiseAmountSpinBox->setRange(20, 1000);
+    ui->raiseAmountSpinBox->setValue(20);
+
+    ui->AllInButton->setEnabled(false);
+
     connect(
         ui->raiseAmountSpinBox,
         &QSpinBox::valueChanged,
         this,
-        [this](int value) {
+        [this](int) {
             updateButtons();
         }
         );
-    ui->raiseAmountSpinBox->setRange(20, 1000);
-    ui->raiseAmountSpinBox->setValue(20);
-    ui->AllInButton->setEnabled(false);
-
-    setActionLabel(ui->actionLabel);
 
     connect(ui->CheckButton, &QPushButton::clicked,
             this, &PokerWindow::onCheck);
@@ -51,23 +59,29 @@ PokerWindow::PokerWindow(
     connect(ui->mainMenuButton, &QPushButton::clicked,
             this, &PokerWindow::onMainMenu);
 
-    connect(
-        ui->RulesButton, &QPushButton::clicked,
-        this,
-        [this]() {
-            showRulesTutorial(
-                game().explain_rules()
-                );
-        }
-        );
+    connect(ui->RulesButton, &QPushButton::clicked,
+            this, &PokerWindow::onViewRules);
 
-    connect(ui->Back_Button, &QPushButton::clicked,
-            this, &PokerWindow::onMainMenu);
     ui->playAgainButton->hide();
-    ui->mainMenuButton->hide();
+    ui->mainMenuButton->show();
+
     ui->playerHandLabel->clear();
     ui->dealerHandLabel->clear();
-    displayInitialCards();
+
+    GameSnapshot snapshot = this->manager.getSnapshot();
+
+    const auto& playerHand =
+        snapshot.getHand("player").cards;
+
+    const auto& dealerHand =
+        snapshot.getHand("dealer").cards;
+
+    if (playerHand.size() >= 2 &&
+        dealerHand.size() >= 2) {
+
+        displayInitialCards();
+    }
+
     updateLabels();
     updateButtons();
 }
@@ -115,6 +129,12 @@ void PokerWindow::animateCard(
         }
         );
 }
+
+void PokerWindow::onViewRules()
+{
+    showRulesTutorial(manager.explain_rules());
+}
+
 QPoint PokerWindow::calculateCardPosition(
     QWidget* container,
     int cardIndex,
@@ -138,26 +158,21 @@ QPoint PokerWindow::calculateCardPosition(
     return container->mapTo(this, QPoint(x, startY));
 }
 
-void PokerWindow::onViewRules()
+
+void PokerWindow::onCall()
 {
-    showRulesTutorial(
-        game().explain_rules()
-        );
-}
-void PokerWindow::onCall() //check if the game can call and if so call if the call button
-{
-    if (!game().canCall()) {
-        return;
+    if (manager.performAction({"call"})) {
+        afterBettingAction();
     }
-    game().call();
     updateButtons();
     updatePlayerStats();
 }
 
 void PokerWindow::displayInitialCards()
 {
-    const auto& playerHand = game().getPlayer().getHand();
-    const auto& dealerHand = game().getDealer().getHand();
+    GameSnapshot snapshot = manager.getSnapshot();
+    const auto& playerHand = snapshot.getHand("player").cards;
+    const auto& dealerHand = snapshot.getHand("dealer").cards;
 
     for (int i = 0; i < 2; ++i) {
 
@@ -188,54 +203,68 @@ void PokerWindow::displayInitialCards()
             );
     }
 }
+
 void PokerWindow::updateHandStatistics()
 {
-    PokerStats stats = game().getHandStatistics();
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    auto it = snapshot.handStatistics.find("winProbability");
+
+    if (it == snapshot.handStatistics.end()) {
+
+        ui->winProbabilityLabel->setText(
+            "Win Probability: N/A"
+            );
+
+        return;
+    }
+
+    double winProbability = it->second;
 
     ui->winProbabilityLabel->setText(
         QString("Win Probability: %1%")
-            .arg(stats.winProbability * 100, 0, 'f', 2)
+            .arg(winProbability * 100, 0, 'f', 2)
         );
-
-
-
 }
+
 void PokerWindow::onRaise() //same as the call method but raising
 {
     int raiseAmount = ui->raiseAmountSpinBox->value();
-    if (!game().canRaise(raiseAmount)) {
+    if (!manager.isActionAvailable("raise", raiseAmount)) {
         return;
     }
-    game().raise(raiseAmount);
+    manager.performAction({"raise",raiseAmount});
     updatePlayerStats();
     updateButtons();
 }
 void PokerWindow::updatePlayerStats()
 {
+    const GameSnapshot snapshot = manager.getSnapshot();
+
+    const auto playerChips = snapshot.amounts.at("playerChips");
+    const auto dealerChips = snapshot.amounts.at("dealerChips");
+    const auto pot = snapshot.amounts.at("pot");
+
     ui->playerChipsLabel->setText(
-        QString("Your Chips: $%1")
-            .arg(game().getPlayerChips())
+        QString("Your Chips: $%1").arg(playerChips)
         );
+
     ui->dealerChipsLabel->setText(
-        QString("Computer Chips: $%1")
-            .arg(game().getDealerChips())
+        QString("Computer Chips: $%1").arg(dealerChips)
         );
+
     ui->potLabel->setText(
-        QString("Pot: $%1")
-            .arg(game().getPot())
+        QString("Pot: $%1").arg(pot)
         );
 
     ui->raiseAmountSpinBox->setMaximum(
-        std::min(
-            game().getPlayerChips(),
-            game().getDealerChips()
-            )
+        static_cast<int>(std::min(playerChips, dealerChips))
         );
 }
-
 void PokerWindow::displayNewCommunityCards()
 {
-    const auto& community = game().getCommunityCards();
+    GameSnapshot snapshot = manager.getSnapshot();
+    const auto& community = snapshot.getHand("community").cards;
 
     int displayed = communityCardWidgets.size();
 
@@ -264,14 +293,15 @@ void PokerWindow::displayNewCommunityCards()
 
 void PokerWindow::onCheck()
 {
-    if (animationRunning || !game().canCheck()) {
+    GameSnapshot snapshot = manager.getSnapshot();
+    if (animationRunning || !manager.isActionAvailable("check")) {
         return;
     }
 
     try {
         showActionMessage("Player checks. Computer checks.");
 
-        game().check();
+        manager.performAction({"check"});
         afterBettingAction();
     }
     catch (const std::exception& e) {
@@ -281,21 +311,23 @@ void PokerWindow::onCheck()
 
 void PokerWindow::onBet()
 {
-    int betAmount = ui->raiseAmountSpinBox->value();
+    Money betAmount = ui->raiseAmountSpinBox->value();
 
-    if (animationRunning || !game().canBet(betAmount)) {
+    if (animationRunning ||
+        !manager.isActionAvailable("bet", betAmount)) {
         return;
     }
 
     try {
-        showActionMessage(
-            QString("Player bets $%1. Computer calls.")
-                .arg(betAmount)
-            );
+        if (manager.performAction({"bet", betAmount})) {
 
-        game().bet(betAmount);
+            showActionMessage(
+                QString("Player bets $%1. Computer calls.")
+                    .arg(betAmount)
+                );
 
-        afterBettingAction();
+            afterBettingAction();
+        }
     }
     catch (const std::exception& e) {
         qWarning() << "Poker bet error:" << e.what();
@@ -304,11 +336,11 @@ void PokerWindow::onBet()
 
 void PokerWindow::onFold()
 {
-    if (animationRunning || game().isRoundOver()) {
+    if (animationRunning || manager.isRoundOver()) {
         return;
     }
     try {
-        game().fold();
+        manager.performAction({"fold"});
 
         showActionMessage("Player folds!");
         finishRoundDisplay();
@@ -322,7 +354,7 @@ void PokerWindow::afterBettingAction()
 {
     updateLabels();
 
-    if (game().isRoundOver()) {
+    if (manager.isRoundOver()) {
         finishRoundDisplay();
         return;
     }
@@ -334,7 +366,7 @@ void PokerWindow::updateLabels()
 {
     updatePlayerStats();
 
-    if (!game().isRoundOver()) {
+    if (!manager.isRoundOver()) {
         updateHandStatistics();
     }
 }
@@ -343,82 +375,90 @@ void PokerWindow::updateLabels()
 void PokerWindow::updateButtons()
 {
     bool canInteract =
-        !animationRunning && !game().isRoundOver();
+        !animationRunning &&
+        !manager.isRoundOver();
 
     ui->FoldButton->setEnabled(
-        canInteract && game().canFold()
+        canInteract &&
+        manager.isActionAvailable("fold")
         );
 
     ui->CheckButton->setEnabled(
-        canInteract && game().canCheck()
+        canInteract &&
+        manager.isActionAvailable("check")
         );
 
     ui->CallButton->setEnabled(
-        canInteract && game().canCall()
-        );
-
-    ui->RaiseButton->setEnabled(
         canInteract &&
-        game().canRaise(ui->raiseAmountSpinBox->value())
+        manager.isActionAvailable("call")
         );
-
 
     ui->BetButton->setEnabled(
         canInteract &&
-        game().canBet(ui->raiseAmountSpinBox->value())
+        manager.isActionAvailable("bet")
         );
-        ui->RaiseButton->setText("Raise");
-
 }
-
-
 
 void PokerWindow::finishRoundDisplay()
 {
-    if (!game().isRoundOver()) {
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    if (!snapshot.roundOver) {
         return;
     }
 
     if (!manager.recordRoundResult()) {
-        qWarning() <<"Did not save Poker result";
+        qWarning() << "Did not save Poker result";
     }
 
     updateLabels();
+
     QString message;
 
-    if (game().getResult() == PokerResult::PlayerWins) {
+    if (snapshot.result == RoundResult::Win) {
         message = "You win!";
     }
-    else if (game().getResult() == PokerResult::DealerWins) {
+    else if (snapshot.result == RoundResult::Loss) {
         message = "Computer wins!";
     }
-    else {
+    else if (snapshot.result == RoundResult::Tie) {
         message = "It's a tie!";
     }
-    if (game().getCommunityCards().size() == 5) {
-        const auto playerRank = game().getPlayerHandRank();
-        const auto dealerRank = game().getDealerHandRank();
-        ui->playerHandLabel->setText(
-            QString::fromStdString(
-                PokerHandEvaluator::categoryName(
-                    playerRank.category
-                    )
-                )
-            );
+    else {
+        message = "Round finished.";
+    }
 
-        ui->dealerHandLabel->setText(
-            QString::fromStdString(
-                PokerHandEvaluator::categoryName(
-                    dealerRank.category
+    const auto& communityCards =
+        snapshot.getHand("community").cards;
+
+    if (communityCards.size() == 5) {
+
+        if (snapshot.details.count("playerHandRank") > 0) {
+
+            ui->playerHandLabel->setText(
+                QString::fromStdString(
+                    snapshot.details.at("playerHandRank")
                     )
-                )
-            );
+                );
+        }
+
+        if (snapshot.details.count("dealerHandRank") > 0) {
+
+            ui->dealerHandLabel->setText(
+                QString::fromStdString(
+                    snapshot.details.at("dealerHandRank")
+                    )
+                );
+        }
     }
 
     showResultMessage(message);
+
     updateButtons();
+
     ui->playAgainButton->show();
     ui->mainMenuButton->show();
+
     for (CardWidget* card : dealerCards) {
         if (card) {
             card->setFaceUp(true);
@@ -448,7 +488,7 @@ void PokerWindow::clearDisplayedCards()
 
 void PokerWindow::onPlayAgain()
 {
-    if (animationRunning || !game().isRoundOver()) {
+    if (animationRunning || !manager.isRoundOver()) {
         return;
     }
     clearDisplayedCards();

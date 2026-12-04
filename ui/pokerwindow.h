@@ -40,18 +40,6 @@ private:
     static constexpr int CARD_HEIGHT = 85;
     Ui::PokerWindow* ui;
     GameManager& manager; //GameManager is also in charge of Poker
-    Poker& game() const {
-        Poker* poker =
-            dynamic_cast<Poker*>(manager.getGame());
-
-        if (!poker) {
-            throw std::logic_error(
-                "No active Poker game"
-                );
-        }
-
-        return *poker;
-    }
     QVector<CardWidget*> playerCards;
     QVector<CardWidget*> dealerCards;
     QVector<CardWidget*> communityCardWidgets;
@@ -69,6 +57,7 @@ private:
         int totalCards
         ) const;
     void updateHandStatistics();
+    GameSnapshot getSnapshot() const;
     void displayInitialCards();
     void displayNewCommunityCards();
     void afterBettingAction();

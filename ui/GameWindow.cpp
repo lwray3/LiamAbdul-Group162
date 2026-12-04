@@ -7,6 +7,11 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QShortcut>
+#include <QKeySequence>
+#include <QMessageBox>
+#include <QString>
+#include <utility>
 
 GameWindow::GameWindow(QWidget* parent)
     : QWidget(parent),
@@ -19,6 +24,51 @@ void GameWindow::setActionLabel(QLabel* label)
     actionLabel = label;
 }
 
+void GameWindow::setupHouseAdvantageShortcut(
+    std::function<std::string()> explanationProvider)
+{
+    QShortcut* shortcut = new QShortcut(
+        QKeySequence(Qt::Key_X),
+        this
+        );
+
+    shortcut->setContext(
+        Qt::WidgetWithChildrenShortcut
+        );
+
+    shortcut->setAutoRepeat(false);
+
+    connect(
+        shortcut,
+        &QShortcut::activated,
+        this,
+        [this, provider = std::move(explanationProvider)]() {
+
+            QString explanation =
+                QString::fromStdString(provider());
+
+            QMessageBox message(this);
+
+            message.setWindowTitle(
+                "Understanding the House Advantage"
+                );
+
+            message.setIcon(
+                QMessageBox::Information
+                );
+
+            message.setTextFormat(Qt::PlainText);
+
+            message.setText(explanation);
+
+            message.setStandardButtons(
+                QMessageBox::Ok
+                );
+
+            message.exec();
+        }
+        );
+}
 void GameWindow::showActionMessage(const QString& message)
 {
     if (actionLabel) {

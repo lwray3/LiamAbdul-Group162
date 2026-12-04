@@ -1,13 +1,15 @@
 
 #ifndef POKER_H
 #define POKER_H
-
+#include "GameAction.h"
 #include "Deck.h"
 #include "Player.h"
 #include "pokerEvaluator.h"
 #include "IGame.h"
 #include "PokerStatistics.h"
 #include <vector>
+#include "RoundConfig.h"
+#include "RoundSettlement.h"
 
 enum class PokerPhase {
     PreFlop,
@@ -31,6 +33,8 @@ private:
     Player player;
     Player dealer;
     PokerStatistics stats;
+    Money totalPlayerBet = 0;
+    Money playerPayout = 0;
 
 
     std::vector<CardPtr> communityCards;
@@ -55,11 +59,17 @@ private:
 
 public:
     Poker();
+    bool performAction(const GameAction& action) override;
+
+    std::vector<ActionInfo>
+    getAvailableActions() const override;
+
+    GameSnapshot getSnapshot() const override;
     RoundResult getRoundResult() const override;
     std::string getGameName() const override;
     PokerStats getHandStatistics() const;
     RulesTutorial explain_rules() const override;
-    void startRound();
+    void startRound(const RoundConfig& config) override;
     bool canCall() const;
     bool canRaise(int raiseAmount) const;
     void call();
@@ -70,6 +80,7 @@ public:
     // Simplified player actions
     void check();
     void bet(int betAmount);
+    std::string getHouseAdvantageExplanation() const override;
     void fold();
     bool canCheck() const;
     bool canBet(int betAmount) const;
@@ -81,7 +92,7 @@ public:
     bool canFold() const;
     const Player& getPlayer() const;
     const Player& getDealer() const;
-
+    virtual RoundSettlement getSettlement() const;
     const std::vector<CardPtr>& getCommunityCards() const;
 
     PokerHandRank getPlayerHandRank() const;
