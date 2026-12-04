@@ -77,6 +77,7 @@ qt_add_executable(CasinoGame_3307
     core/RulesTutorial.cpp
     core/PokerStatistics.cpp
 
+
 )
 
 qt_add_resources(CasinoGame_3307 "mirage_defaults"
@@ -120,3 +121,73 @@ install(TARGETS CasinoGame_3307
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+include(FetchContent)
+
+
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+
+
+set(CMAKE_AUTOUIC OFF)
+set(CMAKE_AUTORCC OFF)
+FetchContent_MakeAvailable(googletest)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+foreach(target gtest gtest_main gmock gmock_main)
+    if(TARGET ${target})
+        set_target_properties(${target} PROPERTIES
+            AUTOMOC OFF
+            AUTOUIC OFF
+            AUTORCC OFF
+        )
+    endif()
+endforeach()
+enable_testing()
+
+# Separate executable for unit tests
+add_executable(MirageTests
+    tests/deck_test.cpp
+    tests/poker_test.cpp
+    tests/blackjack_test.cpp
+    tests/baccarat_test.cpp
+    tests/blackjack_test.cpp
+    core/TutorialBuilder.cpp
+    core/RulesTutorial.cpp
+    core/Blackjack.cpp
+    core/Baccarat.cpp
+    core/Poker.cpp
+    core/pokerEvaluator.cpp
+    core/Card.cpp
+    core/CardFactory.cpp
+    core/Deck.cpp
+    core/Player.cpp
+    core/GameFactory.cpp
+    core/PokerStatistics.cpp
+    tests/gamemanager_mock_test.cpp
+    core/GameManager.cpp
+    tests/statisticswindow_mock_test.cpp
+    ui/statisticswindow.cpp
+    ui/statisticswindow.h
+    ui/statisticswindow.ui
+)
+
+target_include_directories(MirageTests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/core
+)
+
+target_link_libraries(MirageTests PRIVATE
+    Qt6::Core
+    Qt6::Widgets
+    GTest::gmock_main
+)
+
+include(GoogleTest)
+
+gtest_discover_tests(MirageTests)
