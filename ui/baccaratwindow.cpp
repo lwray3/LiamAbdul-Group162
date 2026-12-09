@@ -1,70 +1,81 @@
 #include "baccaratwindow.h"
 #include "ui_baccaratwindow.h"
-#include "core/GameFactory.h"
+#include "BetDialog.h"
+#include "core/CardWidget.h"
 
 #include <QPushButton>
 #include <QMessageBox>
-#include <QStringList>
-
-#include "core/CardWidget.h"
 #include <QHBoxLayout>
+#include <QDebug>
+#include <exception>
 
-static QString handToText(const std::vector<Card>& hand)
+
+// Remove all previously displayed cards
+static void clearHand(QHBoxLayout* layout)
 {
-    QStringList cards;
-
-    for (const Card& card : hand) {
-        int value = static_cast<int>(card.getRank());
-        QString rank = QString::number(value);
-
-        if (value == 11) rank = "J";
-        else if (value == 12) rank = "Q";
-        else if (value == 13) rank = "K";
-        else if (value == 14) rank = "A";
-
-        QChar suit;
-        switch (card.getSuit()) {
-        case Suit::hearts:   suit = QChar(0x2665); break;
-        case Suit::diamonds: suit = QChar(0x2666); break;
-        case Suit::clubs:    suit = QChar(0x2663); break;
-        case Suit::spades:   suit = QChar(0x2660); break;
-        }
-
-        cards << (rank + suit);
+    if (!layout) {
+        return;
     }
-
-    return cards.join("\n");
-}
-
-
-static void displayHand(QHBoxLayout* layout,const std::vector<CardPtr>& hand)
-{
 
     while (QLayoutItem* item = layout->takeAt(0)) {
         delete item->widget();
         delete item;
     }
+}
 
-    // show card animation
+
+// Display the cards contained in a hand
+static void displayHand(
+    QHBoxLayout* layout,
+    const std::vector<CardPtr>& hand
+    )
+{
+    if (!layout) {
+        return;
+    }
+
+    clearHand(layout);
+
     for (const CardPtr& card : hand) {
+
+        if (!card) {
+            continue;
+        }
+
         CardWidget* cardWidget =
             new CardWidget(card, layout->parentWidget());
+
+        cardWidget->setFixedSize(60, 85);
+
+        cardWidget->setFaceUp(true);
 
         layout->addWidget(cardWidget);
     }
 }
 
-
-BaccaratWindow::BaccaratWindow(QWidget *parent)
-    : QDialog(parent),
+BaccaratWindow::BaccaratWindow(
+    GameManager& manager,
+    QWidget* parent
+    )
+    : GameWindow(parent),
     ui(new Ui::Dialog),
-    game(GameFactory::createBaccarat())
+    manager(manager)
 {
     ui->setupUi(this);
+    setupCommonUI(
+        manager,
+        ui->bankBalanceLabel,
+        ui->houseAdvantageLabel
+        );
 
+    setActionLabel(ui->result_label);
 
-    playerCardsLayout = new QHBoxLayout(ui->PlayerCards);
-    bankerCardsLayout = new QHBoxLayout(ui->BankerCards);
+    // Initialize card layouts
+    playerCardsLayout =
+        new QHBoxLayout(ui->PlayerCards);
+
+    bankerCardsLayout =
+        new QHBoxLayout(ui->BankerCards);
 
     playerCardsLayout->setContentsMargins(0, 0, 0, 0);
     bankerCardsLayout->setContentsMargins(0, 0, 0, 0);
@@ -75,52 +86,188 @@ BaccaratWindow::BaccaratWindow(QWidget *parent)
     playerCardsLayout->setAlignment(Qt::AlignCenter);
     bankerCardsLayout->setAlignment(Qt::AlignCenter);
 
+    // Return to the main menu
+    connect(
+        ui->Back_Button,
+        &QPushButton::clicked,
+        this,
+        &BaccaratWindow::backRequested
+        );
 
-    // back
-    connect(ui->Back_Button, &QPushButton::clicked, this, &BaccaratWindow::backRequested);
+    // Deal a new round
+    connect(
+        ui->pushButton_2,
+        &QPushButton::clicked,
+        this,
+        &BaccaratWindow::onDeal
+        );
 
-    // deal
-    connect(ui->pushButton_2, &QPushButton::clicked, this, &BaccaratWindow::onDeal);
+    // Initialize the display
+    ui->label_6->setText("0");
+    ui->label_7->setText("0");
+
+    ui->pushButton_2->setEnabled(true);
+
+    showActionMessage("Press Deal to begin.");
 }
 
 void BaccaratWindow::onDeal()
 {
-    game->startRound();
-    game->playRound();
+    ui->pushButton_2->setEnabled(false);
 
-    // Display the cards
+    try {
+
+        // Request the wager and start the round
+        if (!requestWager(manager, this)) {
+
+            showActionMessage(
+                "Bet cancelled or unable to place bet."
+                );
+
+            ui->pushButton_2->setEnabled(true);
+
+            return;
+        }
+
+        // Clear the previous round's cards
+        clearDisplayedCards();
+
+        // Complete the Baccarat round
+        if (!manager.performAction({"deal"})) {
+
+            showActionMessage(
+                "Unable to complete round."
+                );
+
+            updateButtons();
+
+            return;
+        }
+
+        updateLabels();
+
+        finishRoundDisplay();
+
+        updateButtons();
+    }
+    catch (const std::exception& e) {
+
+        qWarning() << "Baccarat error:"
+                   << e.what();
+
+        showActionMessage(
+            QString::fromUtf8(e.what())
+            );
+
+        updateButtons();
+    }
+}
+
+void BaccaratWindow::updateLabels()
+{
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    const auto& playerHand =
+        snapshot.getHand("player").cards;
+
+    const auto& bankerHand =
+        snapshot.getHand("banker").cards;
+
     displayHand(
         playerCardsLayout,
-        game->getPlayer().getHand()
+        playerHand
         );
 
     displayHand(
         bankerCardsLayout,
-        game->getBanker().getHand()
+        bankerHand
         );
 
-    int playerScore = game->getPlayerScore();
-    int bankerScore = game->getBankerScore();
+    updateScores();
+}
 
-    ui->label_6->setText(QString::number(playerScore));
-    ui->label_7->setText(QString::number(bankerScore));
+
+// Update player and banker scores
+void BaccaratWindow::updateScores()
+{
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    int playerScore =
+        snapshot.getHand("player").score.value_or(0);
+
+    int bankerScore =
+        snapshot.getHand("banker").score.value_or(0);
+
+    ui->label_6->setText(
+        QString::number(playerScore)
+        );
+
+    ui->label_7->setText(
+        QString::number(bankerScore)
+        );
+}
+
+
+// Update the available buttons
+void BaccaratWindow::updateButtons()
+{
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    // Allow another round once the current round finishes
+    ui->pushButton_2->setEnabled(snapshot.roundOver);
+
+    ui->Back_Button->setEnabled(true);
+}
+
+
+// Display the final result
+void BaccaratWindow::finishRoundDisplay()
+{
+    GameSnapshot snapshot = manager.getSnapshot();
+
+    if (!snapshot.roundOver) {
+        return;
+    }
 
     QString result;
 
-    if (playerScore > bankerScore) {
+    switch (snapshot.result) {
+
+    case RoundResult::Win:
+
         result = "Player wins!";
-    }
-    else if (bankerScore > playerScore) {
+        break;
+
+    case RoundResult::Loss:
+
         result = "Banker wins!";
-    }
-    else {
+        break;
+
+    case RoundResult::Tie:
+
         result = "It's a tie!";
+        break;
+
+    default:
+
+        result = "Round completed.";
+        break;
     }
 
-    ui->result_label->setText(result);
+    showResultMessage(result);
 }
+
+
+// Clear the displayed cards
+void BaccaratWindow::clearDisplayedCards()
+{
+    clearHand(playerCardsLayout);
+    clearHand(bankerCardsLayout);
+}
+
+
+// Destructor
 BaccaratWindow::~BaccaratWindow()
 {
-
     delete ui;
 }

@@ -69,15 +69,15 @@ void StatisticsWindow::updateStatistics()
         QString::number(stats.getTotalGames())
         );
 
-    ui->winsLabel->setText(
+    ui->numWins->setText(
         QString::number(stats.wins)
         );
 
-    ui->lossesLabel->setText(
+    ui->numLosses->setText(
         QString::number(stats.losses)
         );
 
-    ui->tiesLabel->setText(
+    ui->numTies->setText(
         QString::number(stats.ties)
         );
 

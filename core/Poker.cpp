@@ -12,28 +12,56 @@ Poker::Poker()
 
 void Poker::startRound(const RoundConfig& config)
 {
-    currentBet = config.initialBet;
-    player.clearHand(); // Clear the player's cards from the previous round
-    dealer.clearHand(); // Clear the dealer's cards
+    Money initialBet = config.initialBet;
+
+    if (initialBet < 0) {
+        throw std::invalid_argument("Invalid ante");
+    }
+
+    // Reset the local Poker stacks each round.
+    // The bank remains the persistent source of funds.
+    playerChips = 100000;
+    dealerChips = 100000;
+
+    if (initialBet > playerChips ||
+        initialBet > dealerChips) {
+
+        throw std::invalid_argument(
+            "Ante exceeds Poker stack"
+            );
+    }
+
+    player.clearHand();
+    dealer.clearHand();
     communityCards.clear();
+
     deck.reset();
     deck.shuffle();
-    totalPlayerBet = 0;
-    playerPayout = 0;
 
-    phase = PokerPhase::PreFlop; // Set the initial phase to PreFlop
-    result = PokerResult::None; // Reset the previous round's result
-    pot = 0; // Reset the total pot
+    totalWagered = initialBet;
+    roundPayout = 0;
+
+    playerChips -= initialBet;
+    dealerChips -= initialBet;
+
+    pot = initialBet * 2;
+
     currentBet = 0;
     playerBet = 0;
     opponentBet = 0;
-    minimumRaise = 20;
+
+    minimumRaise = BET_AMOUNT;
+
+    phase = PokerPhase::PreFlop;
+    result = PokerResult::None;
 
     playerTurn = true;
     roundOver = false;
 
-    for (int i = 0; i < 2; ++i) { // Deal two private cards to each participant
+    for (int i = 0; i < 2; ++i) {
+
         player.addCard(deck.dealCard());
+
         dealer.addCard(deck.dealCard());
     }
 }
@@ -48,9 +76,9 @@ RoundSettlement Poker::getSettlement() const
 
     settlement.result = getRoundResult();
 
-    settlement.totalWagered = totalPlayerBet;
+    settlement.totalWagered = totalWagered;
 
-    settlement.payout = playerPayout;
+    settlement.payout = roundPayout;
 
     return settlement;
 }
@@ -83,9 +111,11 @@ bool Poker::performAction(const GameAction& action)
         return true;
     }
 
-    if (action.id == "bet" &&
-        canBet(action.amount)) {
+    if (action.id == "bet") {
 
+        if (!canBet(action.amount)) {
+            return false;
+        }
         bet(action.amount);
         return true;
     }
@@ -209,6 +239,38 @@ GameSnapshot Poker::getSnapshot() const
     }
     return snapshot;
 }
+
+Money Poker::getActionCost(
+    const GameAction& action) const
+{
+    Money amountToCall = std::max<Money>(
+        0,
+        currentBet - playerBet
+        );
+
+    if (action.id == "bet") {
+
+        return canBet(action.amount)
+        ? action.amount : -1;
+    }
+
+    if (action.id == "call") {
+
+        return canCall()
+        ? std::min(amountToCall, playerChips)
+        : -1;
+    }
+
+    if (action.id == "raise") {
+
+        return canRaise(action.amount)
+        ? amountToCall + action.amount
+        : -1;
+    }
+
+    return 0;
+}
+
 std::string Poker::getHouseAdvantageExplanation() const
 {
     return
@@ -289,24 +351,35 @@ std::string Poker::getGameName() const
 
 void Poker::call()
 {
-    if (!canCall()) { // Check whether the player is allowed to call
-        throw std::logic_error("Player cannot call");
+    if (!canCall()) {
+        throw std::logic_error(
+            "Player cannot call"
+            );
     }
-    int amountToCall = currentBet - playerBet; // Calculate the amount required to match the bet
-    int amountPaid = std::min(amountToCall, playerChips); // Limit payment to the player's available chips
-    playerChips -= amountPaid;
-    playerBet += amountPaid;
-    pot += amountPaid;
-    playerTurn = false; // End the player's turn
-}
 
+    Money amountToCall =
+        currentBet - playerBet;
+
+    Money amountPaid =
+        std::min(amountToCall, playerChips);
+
+    totalWagered += amountPaid;
+
+    playerChips -= amountPaid;
+
+    playerBet += amountPaid;
+
+    pot += amountPaid;
+
+    playerTurn = false;
+}
 bool Poker::canCheck() const
 {
     return !isRoundOver(); // Allow checking as long as the round has not finished
 }
 
 
-bool Poker::canRaise(int raiseAmount) const
+bool Poker::canRaise(Money  raiseAmount) const
 {
     if (roundOver || !playerTurn) { // Cannot raise if the round is over or it is not the player's turn
         return false;
@@ -323,7 +396,7 @@ void Poker::reset() {
     startRound(RoundConfig()); // Restart the game by resetting the cards, deck, phase, and pot
 }
 
-void Poker::raise(int raiseAmount)
+void Poker::raise(Money raiseAmount)
 {
     if (!canRaise(raiseAmount)) { // Validate the raise before modifying the game state
         throw std::logic_error("Invalid raise");
@@ -333,21 +406,35 @@ void Poker::raise(int raiseAmount)
     int totalRequired = amountToCall + raiseAmount; // Add the additional raise amount
     playerChips -= totalRequired; // Deduct the total amount from the player's chips
     playerBet += totalRequired;
+    totalWagered += totalRequired;
     pot += totalRequired;
     currentBet = playerBet; // Update the highest current bet
     minimumRaise = raiseAmount;
     playerTurn = false; // End the player's turn
 }
 
-bool Poker::canBet(int betAmount) const
+bool Poker::canBet(Money betAmount) const
 {
-    return !isRoundOver() &&
-           betAmount > 0 &&
-           playerChips >= betAmount &&
-           dealerChips >= betAmount;
-}
+    if (roundOver || !playerTurn) {
+        return false;
+    }
 
-int Poker::getCurrentBet() const
+    if (currentBet != 0) {
+        return false;
+    }
+
+    if (betAmount < BET_AMOUNT) {
+        return false;
+    }
+
+    if (betAmount > playerChips ||
+        betAmount > dealerChips) {
+        return false;
+    }
+
+    return true;
+}
+Money Poker::getCurrentBet() const
 {
     return currentBet; // Return the current highest bet
 }
@@ -360,19 +447,26 @@ void Poker::check()
     advancePhase(); // Move to the next stage of the Poker round
 }
 
-void Poker::bet(int betAmount)
+void Poker::bet(Money betAmount)
 {
-    if (!canBet(betAmount)) { // Validate the selected bet
-        throw std::logic_error("Cannot bet");
+    if (!canBet(betAmount)) {
+
+        throw std::logic_error(
+            "Cannot bet"
+            );
     }
 
-    playerChips -= betAmount; // Deduct the player's bet
-    dealerChips -= betAmount; // Computer matches the bet
+    totalWagered += betAmount;
 
-    pot += betAmount * 2; // Add both bets to the pot
+    playerChips -= betAmount;
 
-    advancePhase(); // Move to the next Poker phase
+    dealerChips -= betAmount;
+
+    pot += betAmount * 2;
+
+    advancePhase();
 }
+
 void Poker::fold()
 {
     if (isRoundOver()) { // Prevent folding after the round has ended
@@ -387,64 +481,103 @@ void Poker::fold()
 
 void Poker::advancePhase()
 {
-    switch (phase) { // Determine which stage of Texas Hold'em is currently active
+    switch (phase) {
+
     case PokerPhase::PreFlop:
-        deck.dealCard(); // Burn the top card before dealing the flop
-        for (int i = 0; i < 3; ++i) { // Deal three community cards
+        deck.dealCard();
+
+        for (int i = 0; i < 3; ++i) {
             communityCards.push_back(deck.dealCard());
         }
-        phase = PokerPhase::Flop; // Advance to the Flop phase
+
+        phase = PokerPhase::Flop;
         break;
 
     case PokerPhase::Flop:
-        deck.dealCard(); // Burn the top card before the turn
-        communityCards.push_back(deck.dealCard()); // Deal the fourth community card
-        phase = PokerPhase::Turn; // Advance to the Turn phase
+        deck.dealCard();
+
+        communityCards.push_back(deck.dealCard());
+
+        phase = PokerPhase::Turn;
         break;
 
     case PokerPhase::Turn:
-        deck.dealCard(); // Burn the top card before the river
-        communityCards.push_back(deck.dealCard()); // Deal the fifth and final community card
-        phase = PokerPhase::River; // Advance to the River phase
+        deck.dealCard();
+
+        communityCards.push_back(deck.dealCard());
+
+        phase = PokerPhase::River;
         break;
 
     case PokerPhase::River:
-        phase = PokerPhase::Showdown; // Enter the final hand comparison phase
-        showdown(); // Determine the winner based on the best Poker hand
+        phase = PokerPhase::Showdown;
+
+        showdown();
         break;
 
     default:
         throw std::logic_error(
-            "Cannot advance the current Poker phase" // Prevent invalid phase transitions
+            "Cannot advance the current Poker phase"
             );
+    }
+
+    // Reset betting information for the next phase
+    if (!isRoundOver()) {
+        currentBet = 0;
+        playerBet = 0;
+        opponentBet = 0;
+        minimumRaise = BET_AMOUNT;
+        playerTurn = true;
     }
 }
 
 void Poker::showdown()
 {
-    PokerHandRank playerRank = getPlayerHandRank(); // Evaluate the player's best five-card hand
-    PokerHandRank dealerRank = getDealerHandRank(); // Evaluate the dealer's best five-card hand
+    PokerHandRank playerRank =
+        getPlayerHandRank();
 
-    if (dealerRank < playerRank) { // The player wins if their hand ranks higher
+    PokerHandRank dealerRank =
+        getDealerHandRank();
+
+    if (dealerRank < playerRank) {
+
         result = PokerResult::PlayerWins;
-        playerChips += pot; // Award the pot to the player
-        player.addWin(); // Increment the player's win count
+
+        roundPayout = pot;
+
+        playerChips += roundPayout;
+
+        player.addWin();
     }
-    else if (playerRank < dealerRank) { // The dealer wins if their hand ranks higher
+    else if (playerRank < dealerRank) {
+
         result = PokerResult::DealerWins;
-        dealerChips += pot; // Award the pot to the dealer
-        player.addLoss(); // Increment the player's loss count
+
+        roundPayout = 0;
+
+        dealerChips += pot;
+
+        player.addLoss();
     }
     else {
-        result = PokerResult::Tie; // Both participants have equally ranked hands
-        playerChips += pot / 2; // Return half the pot to the player
-        dealerChips += pot / 2; // Return half the pot to the dealer
+
+        result = PokerResult::Tie;
+
+        roundPayout = pot / 2;
+
+        playerChips += roundPayout;
+
+        dealerChips += pot - roundPayout;
     }
 
-    pot = 0; // Reset the pot after distributing winnings
-    phase = PokerPhase::Finished; // Mark the round as completed
-}
+    pot = 0;
 
+    phase = PokerPhase::Finished;
+
+    roundOver = true;
+
+    playerTurn = false;
+}
 PokerHandRank Poker::getPlayerHandRank() const
 {
     std::vector<CardPtr> cards = player.getHand(); // Copy the player's two private cards
@@ -475,7 +608,7 @@ PokerResult Poker::getResult() const {
     return result; // Return the result of the round
 }
 
-int Poker::getPot() const {
+Money Poker::getPot() const {
     return pot; // Return the total number of chips currently in the pot
 }
 
@@ -521,11 +654,12 @@ RulesTutorial Poker::explain_rules() const
 
     return builder.build();
 }
-int Poker::getPlayerChips() const {
+
+Money Poker::getPlayerChips() const {
     return playerChips;
 }
 
-int Poker::getDealerChips() const {
+Money Poker::getDealerChips() const {
     return dealerChips;
 }
 

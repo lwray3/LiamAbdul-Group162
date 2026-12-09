@@ -18,16 +18,17 @@ PokerWindow::PokerWindow(
 {
     ui->setupUi(this);
 
+    setupCommonUI(
+        manager,
+        ui->bankBalanceLabel,
+        ui->houseAdvantageLabel
+        );
+
     setActionLabel(ui->actionLabel);
 
-    setupHouseAdvantageShortcut([this]() {
-        return this->manager.getHouseAdvantageExplanation();
-    });
 
     ui->raiseAmountSpinBox->setRange(20, 1000);
     ui->raiseAmountSpinBox->setValue(20);
-
-    ui->AllInButton->setEnabled(false);
 
     connect(
         ui->raiseAmountSpinBox,
@@ -227,40 +228,90 @@ void PokerWindow::updateHandStatistics()
         );
 }
 
-void PokerWindow::onRaise() //same as the call method but raising
+void PokerWindow::onRaise()
 {
-    int raiseAmount = ui->raiseAmountSpinBox->value();
-    if (!manager.isActionAvailable("raise", raiseAmount)) {
+    Money raiseAmount =
+        ui->raiseAmountSpinBox->value() * 100;
+
+    if (animationRunning ||
+        !manager.isActionAvailable("raise", raiseAmount)) {
+
         return;
     }
-    manager.performAction({"raise",raiseAmount});
-    updatePlayerStats();
-    updateButtons();
+
+    try {
+
+        if (!manager.performAction({"raise", raiseAmount})) {
+
+            showActionMessage("Raise was rejected.");
+
+            return;
+        }
+
+        showActionMessage(
+            QString("Player raises by $%1.")
+                .arg(raiseAmount)
+            );
+
+        afterBettingAction();
+    }
+    catch (const std::exception& e) {
+
+        qWarning() << "Poker raise error:"
+                   << e.what();
+    }
 }
+
 void PokerWindow::updatePlayerStats()
 {
-    const GameSnapshot snapshot = manager.getSnapshot();
+    const GameSnapshot snapshot =
+        manager.getSnapshot();
 
-    const auto playerChips = snapshot.amounts.at("playerChips");
-    const auto dealerChips = snapshot.amounts.at("dealerChips");
-    const auto pot = snapshot.amounts.at("pot");
+    Money playerChips =
+        snapshot.amounts.at("playerChips");
+
+    Money dealerChips =
+        snapshot.amounts.at("dealerChips");
+
+    Money pot =
+        snapshot.amounts.at("pot");
+
+    Money bankBalance =
+        manager.getBalance();
 
     ui->playerChipsLabel->setText(
-        QString("Your Chips: $%1").arg(playerChips)
+        QString("Your Chips: $%1")
+            .arg(playerChips / 100.0, 0, 'f', 2)
         );
 
     ui->dealerChipsLabel->setText(
-        QString("Computer Chips: $%1").arg(dealerChips)
+        QString("Computer Chips: $%1")
+            .arg(dealerChips / 100.0, 0, 'f', 2)
         );
 
     ui->potLabel->setText(
-        QString("Pot: $%1").arg(pot)
+        QString("Pot: $%1")
+            .arg(pot / 100.0, 0, 'f', 2)
+        );
+
+    Money maximumBet = std::min({
+        playerChips,
+        dealerChips,
+        bankBalance
+    });
+
+    int maximumDollars =
+        static_cast<int>(maximumBet / 100);
+
+    ui->raiseAmountSpinBox->setEnabled(
+        maximumDollars >= 20
         );
 
     ui->raiseAmountSpinBox->setMaximum(
-        static_cast<int>(std::min(playerChips, dealerChips))
+        std::max(20, maximumDollars)
         );
 }
+
 void PokerWindow::displayNewCommunityCards()
 {
     GameSnapshot snapshot = manager.getSnapshot();
@@ -311,29 +362,45 @@ void PokerWindow::onCheck()
 
 void PokerWindow::onBet()
 {
-    Money betAmount = ui->raiseAmountSpinBox->value();
+    Money betAmount = static_cast<Money>(ui->raiseAmountSpinBox->value()) * 100;
 
-    if (animationRunning ||
-        !manager.isActionAvailable("bet", betAmount)) {
+    if (animationRunning) {
+        return;
+    }
+
+    if (!manager.isActionAvailable("bet", betAmount)) {
+
+        showActionMessage("Invalid bet amount.");
+
+        qDebug() << "Invalid bet:" << betAmount;
+
         return;
     }
 
     try {
-        if (manager.performAction({"bet", betAmount})) {
 
-            showActionMessage(
-                QString("Player bets $%1. Computer calls.")
-                    .arg(betAmount)
-                );
+        if (!manager.performAction({"bet", betAmount})) {
 
-            afterBettingAction();
+            showActionMessage("Bet was rejected.");
+
+            qDebug() << "Rejected bet:" << betAmount;
+
+            return;
         }
+
+        showActionMessage(
+            QString("Player bets $%1. Computer calls.")
+                .arg(betAmount/ 100.0,0,'f',2)
+            );
+
+        afterBettingAction();
     }
     catch (const std::exception& e) {
-        qWarning() << "Poker bet error:" << e.what();
+
+        qWarning() << "Poker bet error:"
+                   << e.what();
     }
 }
-
 void PokerWindow::onFold()
 {
     if (animationRunning || manager.isRoundOver()) {
@@ -359,6 +426,7 @@ void PokerWindow::afterBettingAction()
         return;
     }
     displayNewCommunityCards();
+    updateBankBalance();
     updateButtons();
 }
 
@@ -371,12 +439,16 @@ void PokerWindow::updateLabels()
     }
 }
 
-
 void PokerWindow::updateButtons()
 {
     bool canInteract =
         !animationRunning &&
         !manager.isRoundOver();
+
+    Money amount =
+        static_cast<Money>(
+            ui->raiseAmountSpinBox->value()
+            ) * 100;
 
     ui->FoldButton->setEnabled(
         canInteract &&
@@ -395,10 +467,14 @@ void PokerWindow::updateButtons()
 
     ui->BetButton->setEnabled(
         canInteract &&
-        manager.isActionAvailable("bet")
+        manager.isActionAvailable("bet", amount)
+        );
+
+    ui->RaiseButton->setEnabled(
+        canInteract &&
+        manager.isActionAvailable("raise", amount)
         );
 }
-
 void PokerWindow::finishRoundDisplay()
 {
     GameSnapshot snapshot = manager.getSnapshot();
@@ -488,20 +564,41 @@ void PokerWindow::clearDisplayedCards()
 
 void PokerWindow::onPlayAgain()
 {
-    if (animationRunning || !manager.isRoundOver()) {
+    if (animationRunning ||
+        !manager.isRoundOver()) {
+
         return;
     }
+
+    if (!manager.startBettingRound(0)) {
+
+        showActionMessage(
+            "Unable to start Poker round."
+            );
+
+        return;
+    }
+
     clearDisplayedCards();
+
     ui->playAgainButton->hide();
     ui->mainMenuButton->hide();
+
     ui->playerHandLabel->clear();
     ui->dealerHandLabel->clear();
-    ui->CommunityCardsDisplay->setText("Waiting for cards...");
-    manager.startRound();
+
+    ui->CommunityCardsDisplay->setText(
+        "Waiting for cards..."
+        );
+
     displayInitialCards();
+
     updateLabels();
     updateButtons();
-    showActionMessage("New Poker round started!");
+
+    showActionMessage(
+        "New Poker round started!"
+        );
 }
 
 void PokerWindow::onMainMenu()

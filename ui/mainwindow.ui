@@ -22,16 +22,26 @@
    <widget class="QLabel" name="TitleLabel">
     <property name="geometry">
      <rect>
-      <x>130</x>
+      <x>220</x>
       <y>0</y>
-      <width>511</width>
+      <width>401</width>
       <height>61</height>
      </rect>
     </property>
     <property name="font">
      <font>
-      <pointsize>28</pointsize>
+      <pointsize>-1</pointsize>
+      <bold>true</bold>
      </font>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: bold;
+    background-color: transparent;
+    padding: 8px;
+}</string>
     </property>
     <property name="text">
      <string>Mirage: The Casino Card Game</string>
@@ -40,15 +50,15 @@
    <widget class="QPushButton" name="playBlackjack">
     <property name="geometry">
      <rect>
-      <x>300</x>
-      <y>100</y>
-      <width>181</width>
-      <height>51</height>
+      <x>30</x>
+      <y>400</y>
+      <width>161</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="font">
      <font>
-      <pointsize>18</pointsize>
+      <pointsize>14</pointsize>
      </font>
     </property>
     <property name="styleSheet">
@@ -63,15 +73,15 @@
    <widget class="QPushButton" name="playPoker">
     <property name="geometry">
      <rect>
-      <x>300</x>
-      <y>190</y>
-      <width>181</width>
-      <height>51</height>
+      <x>220</x>
+      <y>400</y>
+      <width>151</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="font">
      <font>
-      <pointsize>18</pointsize>
+      <pointsize>14</pointsize>
      </font>
     </property>
     <property name="styleSheet">
@@ -86,15 +96,15 @@
    <widget class="QPushButton" name="playBaccarat">
     <property name="geometry">
      <rect>
-      <x>300</x>
-      <y>290</y>
-      <width>181</width>
-      <height>51</height>
+      <x>400</x>
+      <y>400</y>
+      <width>171</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="font">
      <font>
-      <pointsize>18</pointsize>
+      <pointsize>14</pointsize>
      </font>
     </property>
     <property name="styleSheet">
@@ -109,15 +119,15 @@
    <widget class="QPushButton" name="viewStats">
     <property name="geometry">
      <rect>
-      <x>300</x>
-      <y>390</y>
-      <width>181</width>
-      <height>51</height>
+      <x>600</x>
+      <y>400</y>
+      <width>171</width>
+      <height>41</height>
      </rect>
     </property>
     <property name="font">
      <font>
-      <pointsize>18</pointsize>
+      <pointsize>14</pointsize>
      </font>
     </property>
     <property name="styleSheet">
@@ -132,11 +142,20 @@
    <widget class="QLabel" name="bankBalanceLabel">
     <property name="geometry">
      <rect>
-      <x>650</x>
-      <y>30</y>
-      <width>121</width>
-      <height>41</height>
+      <x>200</x>
+      <y>140</y>
+      <width>381</width>
+      <height>51</height>
      </rect>
+    </property>
+    <property name="styleSheet">
+     <string notr="true">QLabel {
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: bold;
+    background-color: transparent;
+    padding: 8px;
+}</string>
     </property>
     <property name="text">
      <string>Balance</string>

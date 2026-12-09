@@ -80,36 +80,25 @@ std::vector<ActionInfo> Baccarat::getAvailableActions() const
     return actions;
 }
 
-void Baccarat::startRound(const RoundConfig& config) //starts the round right when the
+void Baccarat::startRound(const RoundConfig& config)
 {
-    currentBet = config.initialBet;
-    player.clearHand(); //
-    banker.clearHand();
-
     deck.reset();
     deck.shuffle();
 
-    player.addCard(deck.dealCard());
-    banker.addCard(deck.dealCard());
+    player.clearHand();
+    banker.clearHand();
 
-    player.addCard(deck.dealCard());
-    banker.addCard(deck.dealCard());
+    result = RoundResult::None;
 
     roundOver = false;
-}
 
-bool Baccarat::performAction(const GameAction& action)
-{
-    if (isRoundOver()) {
-        return false;
-    }
+    currentBet = config.initialBet;
 
-    if (action.id == "deal") {
-        playRound();
-        return true;
-    }
+    player.addCard(deck.dealCard());
+    banker.addCard(deck.dealCard());
 
-    return false;
+    player.addCard(deck.dealCard());
+    banker.addCard(deck.dealCard());
 }
 
 int Baccarat::calcScore(
@@ -133,6 +122,7 @@ int Baccarat::calcScore(
 
     return total % 10;
 }
+
 RoundSettlement Baccarat::getSettlement() const
 {
     RoundSettlement settlement;
@@ -146,18 +136,20 @@ RoundSettlement Baccarat::getSettlement() const
     settlement.totalWagered = currentBet;
 
     if (settlement.result == RoundResult::Win) {
+
         settlement.payout = currentBet * 2;
     }
     else if (settlement.result == RoundResult::Tie) {
+
         settlement.payout = currentBet;
     }
     else {
+
         settlement.payout = 0;
     }
 
     return settlement;
 }
-
 std::string Baccarat::getHouseAdvantageExplanation() const
 {
     return
@@ -183,6 +175,25 @@ std::string Baccarat::getHouseAdvantageExplanation() const
 
         "Baccarat is not a reliable way to make money. "
         "Over repeated bets, the casino expects to profit.";
+}
+
+bool Baccarat::performAction(
+    const GameAction& action
+    )
+{
+    if (isRoundOver()) {
+
+        return false;
+    }
+
+    if (action.id == "deal") {
+
+        playRound();
+
+        return true;
+    }
+
+    return false;
 }
 
 RoundResult Baccarat::getRoundResult() const

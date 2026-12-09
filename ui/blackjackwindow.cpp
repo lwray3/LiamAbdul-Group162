@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <utility>
 #include <QResizeEvent>
+#include "core/BetDialog.h"
 
 BlackjackWindow::BlackjackWindow( //constructor
     GameManager& manager,
@@ -22,10 +23,12 @@ BlackjackWindow::BlackjackWindow( //constructor
     , manager(manager)
 {
     ui->setupUi(this);
-    setupHouseAdvantageShortcut([this]() {
-        return this->manager.getHouseAdvantageExplanation();
-    });
 
+    setupCommonUI(
+        manager,
+        ui->bankBalanceLabel,
+        ui->houseAdvantageLabel
+        );
     setActionLabel(ui->actionLabel);
 
     connect(ui->HitButton,
@@ -60,7 +63,7 @@ BlackjackWindow::BlackjackWindow( //constructor
 void BlackjackWindow::displayInitialCards() {
     GameSnapshot snapshot = manager.getSnapshot();
     const auto &playerHand = snapshot.getHand("player").cards;
-    const auto &dealerHand = snapshot.getHand("player").cards;
+    const auto &dealerHand = snapshot.getHand("dealer").cards;
     for (const CardPtr &card : playerHand) { // Display player's initial cards
         animateCard(card, false, true);
     }
@@ -70,19 +73,26 @@ void BlackjackWindow::displayInitialCards() {
         animateCard(dealerHand[i], true, faceUp);
     }
 }
-void BlackjackWindow::updateDealerScore() {
+
+void BlackjackWindow::updateDealerScore()
+{
     GameSnapshot snapshot = manager.getSnapshot();
-    int score = snapshot.getHand("dealer").score.value_or(0);
-    qDebug() << "updateDealerScore() called!";
-    qDebug() << "Backend dealer score:" << score;
-    if (!snapshot.dealerTurn && !snapshot.roundOver) {
-        ui->dealerScoreLabel->setText("Dealer Score: ?");
+
+    const HandSnapshot& dealerHand =
+        snapshot.getHand("dealer");
+
+    if (!dealerHand.score.has_value()) {
+
+        ui->dealerScoreLabel->setText(
+            "Dealer Score: ?"
+            );
+
         return;
     }
 
     ui->dealerScoreLabel->setText(
-        "Dealer Score: "
-        + QString::number(snapshot.getHand("dealer").score.value_or(0))
+        QString("Dealer Score: %1")
+            .arg(dealerHand.score.value())
         );
 }
 
@@ -173,6 +183,10 @@ void BlackjackWindow::animateCard(
         totalCards
         );
 
+    cardWidget->move(startPosition);
+    cardWidget->show();
+    cardWidget->raise();
+
     ++activeAnimations;
     animationRunning = true;
 
@@ -189,6 +203,7 @@ void BlackjackWindow::animateCard(
             animationRunning = (activeAnimations > 0);
 
             if (!animationRunning) {
+
                 repositionCards(
                     playerCards,
                     ui->playerHandLabel
@@ -201,6 +216,7 @@ void BlackjackWindow::animateCard(
             }
 
             updatePlayerScore();
+            updateDealerScore();
             updateButtons();
 
             if (onFinished) {
@@ -210,32 +226,16 @@ void BlackjackWindow::animateCard(
         );
 }
 
-
 void BlackjackWindow::updatePlayerScore()
 {
     GameSnapshot snapshot = manager.getSnapshot();
 
-    int score = snapshot.getHand("player").score.value_or(0);
+    const auto& playerHand =
+        snapshot.getHand("player");
 
     ui->playerScoreLabel->setText(
-        "Your Score: " + QString::number(score)
-        );
-}
-
-void BlackjackWindow::updateButtons()
-{
-    bool canInteract =
-        !animationRunning &&
-        !manager.isRoundOver();
-
-    ui->HitButton->setEnabled(
-        canInteract &&
-        manager.isActionAvailable("hit")
-        );
-
-    ui->StandButton->setEnabled(
-        canInteract &&
-        manager.isActionAvailable("stand")
+        QString("Your Score: %1")
+            .arg(playerHand.score.value_or(0))
         );
 }
 
@@ -315,6 +315,23 @@ void BlackjackWindow::onHit()
     catch (const std::exception& e) {
         qWarning() << "Hit error:" << e.what();
     }
+}
+
+void BlackjackWindow::updateButtons()
+{
+    bool canInteract =
+        !animationRunning &&
+        !manager.isRoundOver();
+
+    ui->HitButton->setEnabled(
+        canInteract &&
+        manager.isActionAvailable("hit")
+        );
+
+    ui->StandButton->setEnabled(
+        canInteract &&
+        manager.isActionAvailable("stand")
+        );
 }
 
 void BlackjackWindow::finishRoundDisplay()
@@ -495,12 +512,24 @@ void BlackjackWindow::displayMissingDealerCards()
 void BlackjackWindow::revealDealerCards()
 {
     GameSnapshot snapshot = manager.getSnapshot();
+
     if (!snapshot.dealerTurn && !snapshot.roundOver) {
         return;
     }
-    for (CardWidget* card : dealerCards) {
-        if (card) {
-            card->setFaceUp(true);
+
+    const auto& actualCards =
+        snapshot.getHand("dealer").cards;
+
+    for (int i = 0;
+         i < dealerCards.size() &&
+         i < static_cast<int>(actualCards.size());
+         ++i) {
+
+        if (dealerCards[i] && actualCards[i]) {
+
+            dealerCards[i]->setCard(actualCards[i]);
+
+            dealerCards[i]->setFaceUp(true);
         }
     }
 }
@@ -524,22 +553,41 @@ void BlackjackWindow::clearDisplayedCards()
 
 void BlackjackWindow::onPlayAgain()
 {
-    GameSnapshot snapshot = manager.getSnapshot();
-    if (animationRunning || !snapshot.roundOver) {
+    if (animationRunning || !manager.isRoundOver()) {
         return;
     }
-    manager.restartRound();
+
+    if (!requestWager(manager, this)) {
+
+        showActionMessage(
+            "Unable to start betting round."
+            );
+
+        return;
+    }
+
     clearDisplayedCards();
+
     ui->playAgainButton->hide();
     ui->mainMenuButton->hide();
-    ui->playerScoreLabel->setText("Your Score: 0");
-    ui->dealerScoreLabel->setText("Dealer Score: ?");
+
+    ui->playerScoreLabel->setText(
+        "Your Score: 0"
+        );
+
+    ui->dealerScoreLabel->setText(
+        "Dealer Score: ?"
+        );
 
     displayInitialCards();
+
     updatePlayerScore();
     updateDealerScore();
     updateButtons();
-    showActionMessage("New Blackjack round started!");
+
+    showActionMessage(
+        "New Blackjack round started!"
+        );
 }
 
 void BlackjackWindow::onMainMenu()

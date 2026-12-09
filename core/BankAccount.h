@@ -3,6 +3,8 @@
 
 #include "IDataStorage.h"
 #include "GameAction.h"
+#include "IBankObserver.h"
+#include <vector>
 
 class BankAccount
 {
@@ -20,9 +22,19 @@ public:
 
     bool deposit(Money amount);
 
+    // Observer pattern methods
+    void add(IBankObserver* observer);
+
+    void remove(IBankObserver* observer);
+
 private:
     IDataStorage& storage;
+
     int playerId;
+
+    std::vector<IBankObserver*> observers;
+
+    void notifyObservers();
 };
 
 #endif

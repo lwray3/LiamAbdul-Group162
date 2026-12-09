@@ -8,16 +8,24 @@
 class CardWidget : public QWidget
 {
 public:
-    explicit CardWidget(CardPtr card, QWidget *parent = nullptr);
+    explicit CardWidget(
+        CardPtr card,
+        QWidget* parent = nullptr
+        );
 
     void updateAppearance();
+
     void setFaceUp(bool faceUp);
+
+    void setCard(const CardPtr& newCard);
 
 private:
     CardPtr card;
 
-    QLabel *rankLabel;
-    QLabel *suitLabel;
+    bool faceUp = true;
+
+    QLabel* rankLabel = nullptr;
+    QLabel* suitLabel = nullptr;
 };
 
 #endif

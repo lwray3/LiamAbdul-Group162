@@ -1,4 +1,3 @@
-
 #ifndef BLACKJACKWINDOW_H
 #define BLACKJACKWINDOW_H
 
