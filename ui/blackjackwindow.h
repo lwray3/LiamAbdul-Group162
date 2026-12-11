@@ -44,6 +44,7 @@ private:
     static constexpr int CARD_WIDTH = 54;
     static constexpr int CARD_HEIGHT = 76;
     static constexpr int CARD_SPACING = 10;
+    void onViewRules();
 
     QPoint calculateCardPosition(
         QWidget* container,

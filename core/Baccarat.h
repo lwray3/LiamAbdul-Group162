@@ -16,6 +16,7 @@ private:
     RoundResult result = RoundResult::None;
     bool roundOver = true;
     Money currentBet = 0;
+    void finishRound();
 
 public:
     Baccarat();
@@ -40,6 +41,7 @@ public:
     std::string getGameName() const override;
     const Player& getPlayer() const;
     const Player& getBanker() const;
+
 };
 
 #endif

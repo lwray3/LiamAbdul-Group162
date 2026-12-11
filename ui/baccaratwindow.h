@@ -26,6 +26,8 @@ public:
 private slots:
 
     void onDeal();
+    void onPlayAgain();  // NEW
+    void onMainMenu();   // NEW
 
 private:
 
@@ -36,11 +38,11 @@ private:
     QHBoxLayout* playerCardsLayout = nullptr;
     QHBoxLayout* bankerCardsLayout = nullptr;
 
-    // Display methods
     void updateLabels();
     void updateScores();
     void updateButtons();
     void finishRoundDisplay();
+    void onViewRules();
     void clearDisplayedCards();
 };
 

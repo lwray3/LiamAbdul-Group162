@@ -2,7 +2,7 @@
 #include "ui_baccaratwindow.h"
 #include "BetDialog.h"
 #include "core/CardWidget.h"
-
+#include "core/BetDialog.h"
 #include <QPushButton>
 #include <QMessageBox>
 #include <QHBoxLayout>
@@ -62,6 +62,7 @@ BaccaratWindow::BaccaratWindow(
     manager(manager)
 {
     ui->setupUi(this);
+
     setupCommonUI(
         manager,
         ui->bankBalanceLabel,
@@ -86,15 +87,7 @@ BaccaratWindow::BaccaratWindow(
     playerCardsLayout->setAlignment(Qt::AlignCenter);
     bankerCardsLayout->setAlignment(Qt::AlignCenter);
 
-    // Return to the main menu
-    connect(
-        ui->Back_Button,
-        &QPushButton::clicked,
-        this,
-        &BaccaratWindow::backRequested
-        );
-
-    // Deal a new round
+    // Deal button
     connect(
         ui->pushButton_2,
         &QPushButton::clicked,
@@ -102,42 +95,61 @@ BaccaratWindow::BaccaratWindow(
         &BaccaratWindow::onDeal
         );
 
-    // Initialize the display
-    ui->label_6->setText("0");
-    ui->label_7->setText("0");
+    // Play Again button
+    connect(
+        ui->playAgainButton,
+        &QPushButton::clicked,
+        this,
+        &BaccaratWindow::onPlayAgain
+        );
 
-    ui->pushButton_2->setEnabled(true);
+    // Main Menu button
+    connect(
+        ui->mainMenuButton,
+        &QPushButton::clicked,
+        this,
+        &BaccaratWindow::onMainMenu
+        );
+
+    // Initialize display
+    ui->label_6->setText("?");
+    ui->label_7->setText("?");
+
+    ui->playAgainButton->hide();
+    ui->mainMenuButton->hide();
+
+    updateButtons();
 
     showActionMessage("Press Deal to begin.");
 }
 
+void BaccaratWindow::onViewRules()
+{
+    showRulesTutorial(manager.explain_rules());
+}
+
+
 void BaccaratWindow::onDeal()
 {
+    if (manager.isRoundOver() ||
+        !manager.isActionAvailable("deal")) {
+
+        return;
+    }
+
     ui->pushButton_2->setEnabled(false);
 
     try {
 
-        // Request the wager and start the round
-        if (!requestWager(manager, this)) {
-
-            showActionMessage(
-                "Bet cancelled or unable to place bet."
-                );
-
-            ui->pushButton_2->setEnabled(true);
-
-            return;
-        }
-
-        // Clear the previous round's cards
-        clearDisplayedCards();
-
-        // Complete the Baccarat round
         if (!manager.performAction({"deal"})) {
 
             showActionMessage(
-                "Unable to complete round."
+                "Unable to complete Baccarat round."
                 );
+
+            if (manager.isRoundOver()) {
+                updateLabels();
+            }
 
             updateButtons();
 
@@ -207,20 +219,22 @@ void BaccaratWindow::updateScores()
         );
 }
 
-
-// Update the available buttons
 void BaccaratWindow::updateButtons()
 {
-    GameSnapshot snapshot = manager.getSnapshot();
+    bool roundOver = manager.isRoundOver();
 
-    // Allow another round once the current round finishes
-    ui->pushButton_2->setEnabled(snapshot.roundOver);
+    ui->pushButton_2->setEnabled(
+        !roundOver &&
+        manager.isActionAvailable("deal")
+        );
 
-    ui->Back_Button->setEnabled(true);
+    ui->pushButton_2->setVisible(!roundOver);
+
+    ui->playAgainButton->setVisible(roundOver);
+
+    ui->mainMenuButton->setVisible(roundOver);
 }
 
-
-// Display the final result
 void BaccaratWindow::finishRoundDisplay()
 {
     GameSnapshot snapshot = manager.getSnapshot();
@@ -235,17 +249,17 @@ void BaccaratWindow::finishRoundDisplay()
 
     case RoundResult::Win:
 
-        result = "Player wins!";
+        result = "Player wins! You win!";
         break;
 
     case RoundResult::Loss:
 
-        result = "Banker wins!";
+        result = "Banker wins! You lose!";
         break;
 
     case RoundResult::Tie:
 
-        result = "It's a tie!";
+        result = "It's a tie! Wager returned.";
         break;
 
     default:
@@ -255,6 +269,52 @@ void BaccaratWindow::finishRoundDisplay()
     }
 
     showResultMessage(result);
+
+    updateButtons();
+}
+
+void BaccaratWindow::onPlayAgain()
+{
+    if (!manager.isRoundOver()) {
+        return;
+    }
+
+    // Request a new wager and start the round.
+    if (!requestWager(manager, this)) {
+
+        showActionMessage(
+            "Unable to start a new betting round."
+            );
+
+        return;
+    }
+
+    // Remove cards from the previous round.
+    clearDisplayedCards();
+
+    // Reset scores.
+    ui->label_6->setText("?");
+    ui->label_7->setText("?");
+
+    // Hide end-of-round buttons.
+    ui->playAgainButton->hide();
+    ui->mainMenuButton->hide();
+
+    // Enable the Deal button.
+    updateButtons();
+
+    showActionMessage(
+        "New Baccarat round started! Press Deal."
+        );
+}
+
+void BaccaratWindow::onMainMenu()
+{
+    if (!manager.isRoundOver()) {
+        return;
+    }
+
+    emit backRequested();
 }
 
 

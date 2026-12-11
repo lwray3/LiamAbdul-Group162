@@ -159,6 +159,13 @@ void MainWindow::openPoker()
     openGame("Poker", pokerWindow, false);
 }
 
+
+void MainWindow::openBaccarat()
+{
+    qDebug() << "Play Baccarat button clicked!";
+
+    openGame("Baccarat", baccaratWindow);
+}
 void MainWindow::onBalanceChanged(Money newBalance)
 {
     QLocale locale(
@@ -174,12 +181,6 @@ void MainWindow::onBalanceChanged(Money newBalance)
         );
 }
 
-void MainWindow::openBaccarat()
-{
-    qDebug() << "Play Baccarat button clicked!";
-
-    openGame("Baccarat", baccaratWindow, false);
-}
 
 void MainWindow::updateBankBalance()
 {

@@ -51,6 +51,9 @@ BlackjackWindow::BlackjackWindow( //constructor
             this,
             &BlackjackWindow::onMainMenu);
 
+    connect(ui->RulesButton, &QPushButton::clicked,
+            this, &BlackjackWindow::onViewRules);
+
     ui->playAgainButton->hide();
     ui->mainMenuButton->hide();
 
@@ -73,6 +76,12 @@ void BlackjackWindow::displayInitialCards() {
         animateCard(dealerHand[i], true, faceUp);
     }
 }
+
+void BlackjackWindow::onViewRules()
+{
+    showRulesTutorial(manager.explain_rules());
+}
+
 
 void BlackjackWindow::updateDealerScore()
 {

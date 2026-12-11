@@ -124,6 +124,7 @@ bool GameManager::settleRound()
         !bank ||
         !currentGame->isRoundOver()) {
 
+        std::cerr << "Invalid settlement state\n";
         return false;
     }
 
@@ -132,22 +133,54 @@ bool GameManager::settleRound()
     }
 
     if (!roundActive) {
+
+        std::cerr << "Round is not active\n";
         return false;
     }
 
     RoundSettlement settlement =
         currentGame->getSettlement();
 
-    if (settlement.result == RoundResult::None ||
-        settlement.totalWagered != activeWager ||
-        settlement.payout < 0) {
+    std::cout << "\n--- Settlement Debug ---\n";
 
+    std::cout << "Game: "
+              << currentGame->getGameName() << '\n';
+
+    std::cout << "Active wager: "
+              << activeWager << '\n';
+
+    std::cout << "Total wagered: "
+              << settlement.totalWagered << '\n';
+
+    std::cout << "Payout: "
+              << settlement.payout << '\n';
+
+    std::cout << "Balance before settlement: "
+              << bank->getBalance() << '\n';
+
+    if (settlement.result == RoundResult::None) {
+
+        std::cerr << "Invalid round result\n";
+        return false;
+    }
+
+    if (settlement.totalWagered != activeWager) {
+
+        std::cerr << "Wager mismatch\n";
+        return false;
+    }
+
+    if (settlement.payout < 0) {
+
+        std::cerr << "Invalid payout\n";
         return false;
     }
 
     if (settlement.payout > 0) {
 
         if (!bank->deposit(settlement.payout)) {
+
+            std::cerr << "Bank deposit failed\n";
             return false;
         }
     }
@@ -156,7 +189,18 @@ bool GameManager::settleRound()
     roundActive = false;
     activeWager = 0;
 
-    return recordRoundResult();
+    std::cout << "Balance after settlement: "
+              << bank->getBalance() << '\n';
+
+    std::cout << "Financial settlement successful\n";
+
+    bool recorded = recordRoundResult();
+
+    if (!recorded) {
+        std::cerr << "Statistics recording failed\n";
+    }
+
+    return recorded;
 }
 
 bool GameManager::performAction(
@@ -256,37 +300,48 @@ IGame* GameManager::getGame() const
     return currentGame.get();
 }
 
-// Start a new round
 void GameManager::startRound(
     const RoundConfig& config)
 {
     if (!currentGame) {
-        throw std::logic_error("No active game");
-    }
 
-    if (roundActive || activeWager != 0) {
         throw std::logic_error(
-            "Previous round has not been settled"
+            "No active game"
             );
     }
 
     if (config.initialBet != 0) {
+
         throw std::logic_error(
             "Use startBettingRound for paid rounds"
             );
     }
 
-    currentGame->startRound(config);
+    if (!startBettingRound(0)) {
 
-    resultRecorded = false;
-    roundSettled = false;
+        throw std::logic_error(
+            "Unable to start round"
+            );
+    }
 }
 
 bool GameManager::restartRound(Money amount)
 {
     if (!currentGame ||
         !currentGame->isRoundOver()) {
+
         return false;
+    }
+
+    // Ensure the previous round has been settled.
+    if (roundActive || roundSettled) {
+
+        if (!settleRound()) {
+
+            std::cerr << "Previous round settlement failed\n";
+
+            return false;
+        }
     }
 
     return startBettingRound(amount);
@@ -354,4 +409,5 @@ void GameManager::clearGame()
     activeWager = 0;
     resultRecorded = false;
     roundSettled = false;
+    roundActive = false;
 }
