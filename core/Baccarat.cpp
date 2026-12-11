@@ -3,10 +3,7 @@
 #include <iostream>
 #include "TutorialBuilder.h"
 
-Baccarat::Baccarat()
-{
-    startRound(RoundConfig());
-}
+Baccarat::Baccarat() = default;
 
 GameSnapshot Baccarat::getSnapshot() const
 {

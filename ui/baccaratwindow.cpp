@@ -133,33 +133,25 @@ void BaccaratWindow::onDeal()
 {
     if (manager.isRoundOver() ||
         !manager.isActionAvailable("deal")) {
-
         return;
     }
 
     ui->pushButton_2->setEnabled(false);
 
     try {
-
         if (!manager.performAction({"deal"})) {
 
             showActionMessage(
-                "Unable to complete Baccarat round."
+                "Unable to complete round."
                 );
 
-            if (manager.isRoundOver()) {
-                updateLabels();
-            }
-
             updateButtons();
-
             return;
         }
 
         updateLabels();
-
         finishRoundDisplay();
-
+        updateBankBalance();
         updateButtons();
     }
     catch (const std::exception& e) {
@@ -276,16 +268,6 @@ void BaccaratWindow::finishRoundDisplay()
 void BaccaratWindow::onPlayAgain()
 {
     if (!manager.isRoundOver()) {
-        return;
-    }
-
-    // Request a new wager and start the round.
-    if (!requestWager(manager, this)) {
-
-        showActionMessage(
-            "Unable to start a new betting round."
-            );
-
         return;
     }
 

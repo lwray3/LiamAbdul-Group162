@@ -148,7 +148,7 @@ void MainWindow::openBlackjack()
 {
     qDebug() << "Play Blackjack button clicked!";
 
-    openGame("Blackjack", blackjackWindow);
+    openGame("Blackjack", blackjackWindow, true);
 }
 
 
@@ -164,7 +164,7 @@ void MainWindow::openBaccarat()
 {
     qDebug() << "Play Baccarat button clicked!";
 
-    openGame("Baccarat", baccaratWindow);
+    openGame("Baccarat", baccaratWindow, true);
 }
 void MainWindow::onBalanceChanged(Money newBalance)
 {

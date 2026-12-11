@@ -379,3 +379,17 @@ void GameWindow::animateFlip(
         std::move(onFinished)
         );
 }
+
+GameWindow::~GameWindow()
+{
+    if (observedManager) {
+
+        observedManager->removeBankObserver(this);
+
+        observedManager = nullptr;
+    }
+
+    observedBankLabel = nullptr;
+    bankBalanceLabel = nullptr;
+    balanceManager = nullptr;
+}
