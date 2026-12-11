@@ -11,6 +11,8 @@
 #include <QKeySequence>
 #include <QMessageBox>
 #include <QString>
+#include "core/GameManager.h"
+#include <QLocale>
 #include <utility>
 
 GameWindow::GameWindow(QWidget* parent)
@@ -27,19 +29,22 @@ void GameWindow::setActionLabel(QLabel* label)
 void GameWindow::setupHouseAdvantageShortcut(
     std::function<std::string()> explanationProvider)
 {
-    QShortcut* shortcut = new QShortcut(
+    // Remove the previous shortcut if one exists
+    delete houseAdvantageShortcut;
+
+    houseAdvantageShortcut = new QShortcut(
         QKeySequence(Qt::Key_X),
         this
         );
 
-    shortcut->setContext(
+    houseAdvantageShortcut->setContext(
         Qt::WidgetWithChildrenShortcut
         );
 
-    shortcut->setAutoRepeat(false);
+    houseAdvantageShortcut->setAutoRepeat(false);
 
     connect(
-        shortcut,
+        houseAdvantageShortcut,
         &QShortcut::activated,
         this,
         [this, provider = std::move(explanationProvider)]() {
@@ -47,25 +52,47 @@ void GameWindow::setupHouseAdvantageShortcut(
             QString explanation =
                 QString::fromStdString(provider());
 
-            QMessageBox message(this);
+            QMessageBox messageBox(this);
 
-            message.setWindowTitle(
+            messageBox.setWindowTitle(
                 "Understanding the House Advantage"
                 );
 
-            message.setIcon(
-                QMessageBox::Information
+            messageBox.setIcon(QMessageBox::Information);
+
+            messageBox.setTextFormat(Qt::PlainText);
+
+            messageBox.setText(explanation);
+
+            messageBox.setStandardButtons(QMessageBox::Ok);
+
+            messageBox.setStyleSheet(
+                "QMessageBox {"
+                "    background-color: #ffffff;"
+                "}"
+                "QLabel {"
+                "    color: #222222;"
+                "    background-color: transparent;"
+                "    font-size: 14px;"
+                "}"
+                "QPushButton {"
+                "    background-color: #2e8b57;"
+                "    color: white;"
+                "    border-radius: 6px;"
+                "    padding: 10px 20px;"
+                "}"
                 );
 
-            message.setTextFormat(Qt::PlainText);
+            messageBox.exec();
+        }
+        );
 
-            message.setText(explanation);
-
-            message.setStandardButtons(
-                QMessageBox::Ok
-                );
-
-            message.exec();
+    connect(
+        houseAdvantageShortcut,
+        &QShortcut::activatedAmbiguously,
+        this,
+        []() {
+            qWarning() << "Ambiguous X shortcut detected";
         }
         );
 }
@@ -78,9 +105,108 @@ void GameWindow::showActionMessage(const QString& message)
     qDebug() << message;
 }
 
+void GameWindow::setupBankBalance(
+    QLabel* label,
+    GameManager& manager)
+{
+    bankBalanceLabel = label;
+
+    balanceManager = &manager;
+
+    updateBankBalance();
+}
+
+void GameWindow::updateBankBalance()
+{
+    if (!bankBalanceLabel || !balanceManager) {
+        return;
+    }
+
+    Money balance = balanceManager->getBalance();
+
+    QLocale locale(
+        QLocale::English,
+        QLocale::Canada
+        );
+
+    QString formattedBalance =
+        locale.toCurrencyString(balance / 100.0);
+
+    bankBalanceLabel->setText(
+        "Bank Balance: " + formattedBalance
+        );
+}
 void GameWindow::showResultMessage(const QString& message)
 {
     showActionMessage(message);
+}
+
+void GameWindow::setupHouseAdvantage(
+    QLabel* label,
+    GameManager& manager)
+{
+    if (label) {
+
+        label->setText(
+            "Press X to see the house advantage"
+            );
+
+        label->setAlignment(Qt::AlignCenter);
+    }
+
+    setupHouseAdvantageShortcut(
+        [&manager]() {
+
+            return manager
+                .getHouseAdvantageExplanation();
+        }
+        );
+}
+
+void GameWindow::setupCommonUI(
+    GameManager& manager,
+    QLabel* balanceLabel,
+    QLabel* advantageLabel)
+{
+    setupBankBalance(
+        balanceLabel,
+        manager
+        );
+
+    setupHouseAdvantage(
+        advantageLabel,
+        manager
+        );
+    if (observedManager) {
+        observedManager->removeBankObserver(this);
+    }
+
+    observedManager = &manager;
+
+    observedBankLabel = bankBalanceLabel;
+
+    observedManager->addBankObserver(this);
+
+    onBalanceChanged(observedManager->getBalance());
+}
+
+#include <QLocale>
+
+void GameWindow::onBalanceChanged(Money newBalance)
+{
+    if (!observedBankLabel) {
+        return;
+    }
+
+    QLocale locale(
+        QLocale::English,
+        QLocale::Canada
+        );
+
+    observedBankLabel->setText(
+        "Bank Balance: " +
+        locale.toCurrencyString(newBalance / 100.0)
+        );
 }
 
 void GameWindow::showRulesTutorial(

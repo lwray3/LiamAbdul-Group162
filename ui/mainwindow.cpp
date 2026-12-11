@@ -6,13 +6,13 @@
 #include "ui_mainwindow.h"
 #include <QDebug>
 #include <QPushButton>
+#include "core/BetDialog.h"
 #include <memory>
 #include <utility>
 #include "StatisticsWindow.h"
 #include "SQLiteStorage.h"
 #include <QMessageBox>
 #include "BankAccount.h"
-#include <QShowEvent>
 #include <QLocale>
 #include "GameRegistration.h"
 
@@ -40,6 +40,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     // Give GameManager access to the bank
     manager.setBankAccount(*bank);
+    bank->add(this);
     registerGames(factory);
 
     connect(
@@ -74,19 +75,35 @@ MainWindow::MainWindow(QWidget* parent)
     updateBankBalance();
 }
 
+
 template<typename WindowType>
 void MainWindow::openGame(
     const std::string& gameName,
-    WindowType*& window
+    WindowType*& window,
+    bool wagerBeforeOpening
     )
 {
     if (!window) {
 
         auto game = factory.createGame(gameName); // Create the registered game
+        manager.setGame(std::move(game));
 
-        manager.setGame(std::move(game)); // Transfer ownership to GameManager
+        if (wagerBeforeOpening) {
 
-        window = new WindowType(manager, this); // Create the game window
+            if (!requestWager(manager, this)) {
+                manager.clearGame();
+                return;
+            }
+
+        } else {
+
+            if (!manager.startBettingRound(0)) {
+                manager.clearGame();
+                return;
+            }
+        }
+
+        window = new WindowType(manager, this);
 
         window->setWindowFlag(Qt::Window, true);
 
@@ -139,42 +156,36 @@ void MainWindow::openPoker()
 {
     qDebug() << "Play Poker button clicked!";
 
-    openGame("Poker", pokerWindow);
+    openGame("Poker", pokerWindow, false);
 }
+
 
 void MainWindow::openBaccarat()
 {
     qDebug() << "Play Baccarat button clicked!";
 
-    openGame("Blackjack", baccaratWindow);
+    openGame("Baccarat", baccaratWindow);
 }
-
-void MainWindow::updateBankBalance()
+void MainWindow::onBalanceChanged(Money newBalance)
 {
-    if (!bank) {
-        return;
-    }
-
-    Money balance = bank->getBalance();
-
     QLocale locale(
         QLocale::English,
         QLocale::Canada
         );
 
     QString formattedBalance =
-        locale.toCurrencyString(balance / 100.0);
+        locale.toCurrencyString(newBalance / 100.0);
 
     ui->bankBalanceLabel->setText(
         "Bank Balance: " + formattedBalance
         );
 }
-void MainWindow::showEvent(QShowEvent* event)
-{
-    QMainWindow::showEvent(event);
 
+
+void MainWindow::updateBankBalance()
+{
     if (bank) {
-        updateBankBalance();
+        onBalanceChanged(bank->getBalance());
     }
 }
 
@@ -206,5 +217,8 @@ void MainWindow::openStatistics()
 
 MainWindow::~MainWindow()
 {
+    if (bank) {
+        bank->remove(this);
+    }
     delete ui;
 }

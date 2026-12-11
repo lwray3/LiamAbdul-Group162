@@ -33,26 +33,28 @@ private:
     Player player;
     Player dealer;
     PokerStatistics stats;
-    Money totalPlayerBet = 0;
-    Money playerPayout = 0;
-
 
     std::vector<CardPtr> communityCards;
 
     PokerPhase phase = PokerPhase::PreFlop;
     PokerResult result = PokerResult::None;
+    Money totalWagered = 0;
+    Money roundPayout = 0;
 
-    int pot = 0;
-    int playerChips = 1000;
-    int dealerChips = 1000;
-    int currentBet = 0;
-    int playerBet = 0;
-    int opponentBet = 0;
-    int minimumRaise = 20;
+    Money pot = 0;
+
+    Money playerChips = 100000;
+    Money dealerChips = 100000;
+
+    Money currentBet = 0;
+    Money playerBet = 0;
+    Money opponentBet = 0;
+
+    Money minimumRaise = 2000;
+
+    static constexpr Money BET_AMOUNT = 2000;
     bool playerTurn = true;
     bool roundOver = false;
-
-    static constexpr int BET_AMOUNT = 20;
 
     void advancePhase();
     void showdown();
@@ -60,7 +62,9 @@ private:
 public:
     Poker();
     bool performAction(const GameAction& action) override;
-
+    Money getActionCost(
+        const GameAction& action
+        ) const override;
     std::vector<ActionInfo>
     getAvailableActions() const override;
 
@@ -71,24 +75,24 @@ public:
     RulesTutorial explain_rules() const override;
     void startRound(const RoundConfig& config) override;
     bool canCall() const;
-    bool canRaise(int raiseAmount) const;
+    bool canRaise(Money raiseAmount) const;
     void call();
-    void raise(int raiseAmount);
-    int getPlayerChips() const;
-    int getPot() const;
-    int getCurrentBet() const;
+    void raise(Money raiseAmount);
+    Money getPlayerChips() const;
+    Money getPot() const;
+    Money getCurrentBet() const;
     // Simplified player actions
     void check();
-    void bet(int betAmount);
+    void bet(Money betAmount);
     std::string getHouseAdvantageExplanation() const override;
     void fold();
     bool canCheck() const;
-    bool canBet(int betAmount) const;
+    bool canBet(Money betAmount) const;
     void reset();
     bool isRoundOver() const;
     PokerPhase getPhase() const;
     PokerResult getResult() const;
-    int getDealerChips() const;
+    Money getDealerChips() const;
     bool canFold() const;
     const Player& getPlayer() const;
     const Player& getDealer() const;

@@ -4,7 +4,7 @@
 #include <QMainWindow>
 #include <memory>
 #include <string>
-
+#include "IBankObserver.h"
 #include "core/GameManager.h"
 #include "core/SQLiteStorage.h"
 #include "core/GameFactory.h"
@@ -20,7 +20,7 @@ class BaccaratWindow;
 class StatisticsWindow;
 class QShowEvent;
 
-class MainWindow : public QMainWindow
+class MainWindow : public QMainWindow, public IBankObserver
 {
     Q_OBJECT
 
@@ -28,8 +28,7 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
-protected:
-    void showEvent(QShowEvent* event) override;
+
 
 private:
     Ui::MainWindow* ui;
@@ -48,14 +47,16 @@ private:
 
     template<typename WindowType>
     void openGame(
-        const std::string& gameName,
-        WindowType*& window
-        ); // Creates and displays the selected game
+            const std::string& gameName,
+            WindowType*& window,
+            bool wagerBeforeOpening = true
+        );
 
 private slots:
     void openBlackjack();
     void openPoker();
     void openBaccarat();
+    void onBalanceChanged(Money newBalance) override;
     void openStatistics();
     void updateBankBalance();
 };

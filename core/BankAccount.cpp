@@ -1,9 +1,11 @@
 #include "BankAccount.h"
 #include <stdexcept>
+#include <algorithm>
 
 BankAccount::BankAccount(
     IDataStorage& storage,
-    int playerId)
+    int playerId
+    )
     : storage(storage),
     playerId(playerId)
 {
@@ -27,14 +29,17 @@ bool BankAccount::canAfford(Money amount) const
 
 bool BankAccount::withdraw(Money amount)
 {
-    if (amount <= 0) {
+    if (!canAfford(amount)) {
         return false;
     }
 
-    return storage.changeBalance(
-        playerId,
-        -amount
-        );
+    if (!storage.changeBalance(playerId, -amount)) {
+        return false;
+    }
+
+    notifyObservers();
+
+    return true;
 }
 
 bool BankAccount::deposit(Money amount)
@@ -43,8 +48,50 @@ bool BankAccount::deposit(Money amount)
         return false;
     }
 
-    return storage.changeBalance(
-        playerId,
-        amount
+    if (!storage.changeBalance(playerId, amount)) {
+        return false;
+    }
+
+    notifyObservers();
+
+    return true;
+}
+
+void BankAccount::add(IBankObserver* observer)
+{
+    if (!observer) {
+        return;
+    }
+
+    // Prevent duplicate observers
+    if (std::find(
+            observers.begin(),
+            observers.end(),
+            observer
+            ) == observers.end()) {
+
+        observers.push_back(observer);
+    }
+}
+
+void BankAccount::remove(IBankObserver* observer)
+{
+    observers.erase(
+        std::remove(
+            observers.begin(),
+            observers.end(),
+            observer
+            ),
+        observers.end()
         );
+}
+
+void BankAccount::notifyObservers()
+{
+    Money balance = getBalance();
+
+    for (IBankObserver* observer : observers) {
+
+        observer->onBalanceChanged(balance);
+    }
 }

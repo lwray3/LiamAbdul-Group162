@@ -6,9 +6,12 @@ Blackjack::Blackjack() { //constuctor
     startRound(RoundConfig());
 }
 
-// Deal the initial cards
-void Blackjack::startRound(const RoundConfig& config) {
+void Blackjack::startRound(const RoundConfig& config)
+{
     currentBet = config.initialBet;
+
+    result = RoundResult::None;
+
     player.clearHand();
     dealer.clearHand();
 
@@ -19,6 +22,7 @@ void Blackjack::startRound(const RoundConfig& config) {
     dealerTurn = false;
 
     for (int i = 0; i < 2; i++) {
+
         player.addCard(deck.dealCard());
         dealer.addCard(deck.dealCard());
     }
@@ -55,11 +59,6 @@ bool Blackjack::performAction(
         return true;
     }
 
-    if (action.id == "dealerShouldHit" && canHit()) {
-        dealerShouldHit();
-        return true;
-    }
-
     if (action.id == "stand" && canStand()) {
         stand();
         return true;
@@ -92,6 +91,30 @@ Blackjack::getAvailableActions() const
 {
     std::vector<ActionInfo> actions;
 
+    if (isRoundOver()) {
+        return actions;
+    }
+
+    if (isDealerTurn()) {
+
+        if (dealerShouldHit()) {
+
+            actions.push_back({
+                "dealerHit",
+                "Dealer Hit"
+            });
+        }
+        else {
+
+            actions.push_back({
+                "finishRound",
+                "Finish Round"
+            });
+        }
+
+        return actions;
+    }
+
     if (canHit()) {
         actions.push_back({"hit", "Hit"});
     }
@@ -102,7 +125,6 @@ Blackjack::getAvailableActions() const
 
     return actions;
 }
-
 
 GameSnapshot Blackjack::getSnapshot() const
 {
@@ -125,21 +147,28 @@ GameSnapshot Blackjack::getSnapshot() const
     playerHand.score = getPlayerScore();
 
     snapshot.hands.push_back(playerHand);
-
     HandSnapshot dealerHand;
 
     dealerHand.id = "dealer";
+
     dealerHand.name = "Dealer";
-    dealerHand.cards = getDealer().getHand();
 
-    if (isRoundOver() || isDealerTurn()) {
-        dealerHand.score = getDealerScore();
+    dealerHand.cards = dealer.getHand();
+
+    if (isDealerTurn() || isRoundOver()) {
+
+        dealerHand.score = calcScore(dealerHand.cards);
     }
-    else if (dealerHand.cards.size() > 1) {
-        dealerHand.cards[1] = nullptr;
+    else {
+
+        dealerHand.score = std::nullopt;
+
+        // Hide the dealer's second card
+        if (dealerHand.cards.size() >= 2) {
+
+            dealerHand.cards[1] = nullptr;
+        }
     }
-
-
 
     snapshot.hands.push_back(dealerHand);
 
@@ -368,34 +397,45 @@ RulesTutorial Blackjack::explain_rules() const
 }
 
 
-int Blackjack::calcScore(const std::vector<CardPtr>& hand) const // Calculate the score of a hand
+int Blackjack::calcScore(
+    const std::vector<CardPtr>& hand
+    ) const
 {
     int score = 0;
     int aces = 0;
 
     for (const CardPtr& card : hand) {
+
+        if (!card) {
+            continue;
+        }
+
         int rank = static_cast<int>(card->getRank());
 
         if (rank == 14) {
+
             score += 11;
-            ++aces;
+            aces++;
         }
-        else if (rank >= 10) {
+        else if (rank >= 11 && rank <= 13) {
+
             score += 10;
         }
         else {
+
             score += rank;
         }
     }
 
+    // Reduce the value of aces when necessary
     while (score > 21 && aces > 0) {
+
         score -= 10;
-        --aces;
+        aces--;
     }
 
     return score;
 }
-
 void Blackjack::reset() { // Reset the game
     startRound(RoundConfig());
 }

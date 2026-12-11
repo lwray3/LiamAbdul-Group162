@@ -19,6 +19,7 @@ private:
     BankAccount* bank = nullptr;
     Money activeWager = 0;
     bool roundSettled = false;
+    bool roundActive = false;
 
 public:
     explicit GameManager(IDataStorage& storage);
@@ -28,9 +29,11 @@ public:
     bool settleRound();
     RulesTutorial explain_rules() const;
     IGame* getGame() const;
+    void addBankObserver(IBankObserver* observer);
+    void removeBankObserver(IBankObserver* observer);
     void startRound(const RoundConfig& config = RoundConfig{});
     std::string getHouseAdvantageExplanation() const;
-    void restartRound();
+    bool restartRound(Money amount);
     bool isRoundOver() const;
     bool recordRoundResult();
     void clearGame();

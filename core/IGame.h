@@ -25,6 +25,13 @@ public:
         const GameAction& action
         ) = 0;
 
+    virtual Money getActionCost(
+        const GameAction& action
+        ) const
+    {
+        return 0;
+    }
+
     virtual std::vector<ActionInfo>
     getAvailableActions() const = 0;
     virtual RoundSettlement getSettlement() const = 0;

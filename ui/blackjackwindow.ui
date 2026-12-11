@@ -327,6 +327,28 @@ border-radius: 8px;</string>
     <string>Press X to see House has better odds</string>
    </property>
   </widget>
+  <widget class="QLabel" name="bankBalanceLabel">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>30</y>
+     <width>451</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel#bankBalanceLabel {
+    color: #F4D58D;
+    font-size: 22px;
+    font-weight: bold;
+    background-color: transparent;
+    padding: 6px;
+}</string>
+   </property>
+   <property name="text">
+    <string>Balance: </string>
+   </property>
+  </widget>
  </widget>
  <resources/>
  <connections/>

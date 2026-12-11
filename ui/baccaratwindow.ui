@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>BaccaratForm</class>
- <widget class="QWidget" name="BaccaratForm">
+ <class>Dialog</class>
+ <widget class="QWidget" name="Dialog">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -12,33 +12,89 @@
   </property>
   <property name="font">
    <font>
-    <pointsize>30</pointsize>
+    <family>Segoe UI</family>
+    <pointsize>-1</pointsize>
    </font>
   </property>
   <property name="windowTitle">
    <string>Dialog</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background-color: #124825;</string>
+   <string notr="true">QWidget {
+    background-color: #15452B;
+    color: #FFFFFF;
+    font-family: &quot;Segoe UI&quot;;
+    font-size: 18px;
+}
+
+QLabel {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 20px;
+}
+
+QPushButton {
+    background-color: #359557;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 18px;
+    min-height: 30px;
+}
+
+QPushButton:hover {
+    background-color: #43AB69;
+}
+
+QPushButton:pressed {
+    background-color: #267542;
+}
+
+QPushButton:disabled {
+    background-color: #405B49;
+    color: #91A498;
+}
+
+QSpinBox {
+    background-color: #103822;
+    color: #FFFFFF;
+    border: 2px solid #359557;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 18px;
+}
+
+QWidget#PlayerCards,
+QWidget#BankerCards {
+    background-color: #103822;
+    border: 2px solid #359557;
+    border-radius: 10px;
+}
+
+QLabel#result_label {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+QLabel#label_6,
+QLabel#label_7 {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#bankBalanceLabel {
+    color: #F4D58D;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#houseAdvantageLabel {
+    color: #D0E6D6;
+    font-size: 14px;
+    font-style: italic;
+}</string>
   </property>
-  <widget class="QPushButton" name="Back_Button">
-   <property name="geometry">
-    <rect>
-     <x>100</x>
-     <y>50</y>
-     <width>121</width>
-     <height>41</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
-   <property name="text">
-    <string>Back</string>
-   </property>
-  </widget>
   <widget class="QLabel" name="label">
    <property name="geometry">
     <rect>
@@ -50,7 +106,8 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>14</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="layoutDirection">
@@ -72,15 +129,16 @@
   <widget class="QLabel" name="label_2">
    <property name="geometry">
     <rect>
-     <x>550</x>
-     <y>70</y>
+     <x>570</x>
+     <y>90</y>
      <width>191</width>
      <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="text">
@@ -90,15 +148,16 @@
   <widget class="QLabel" name="label_3">
    <property name="geometry">
     <rect>
-     <x>530</x>
-     <y>410</y>
-     <width>191</width>
+     <x>570</x>
+     <y>450</y>
+     <width>141</width>
      <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>18</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="text">
@@ -116,7 +175,9 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>16</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+     <bold>true</bold>
     </font>
    </property>
    <property name="text">
@@ -134,7 +195,9 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>16</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+     <bold>true</bold>
     </font>
    </property>
    <property name="text">
@@ -147,12 +210,13 @@
      <x>570</x>
      <y>310</y>
      <width>131</width>
-     <height>51</height>
+     <height>54</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>14</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
     </font>
    </property>
    <property name="text">
@@ -162,15 +226,17 @@
   <widget class="QLabel" name="result_label">
    <property name="geometry">
     <rect>
-     <x>40</x>
-     <y>390</y>
-     <width>311</width>
+     <x>20</x>
+     <y>300</y>
+     <width>441</width>
      <height>41</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>14</pointsize>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+     <bold>true</bold>
     </font>
    </property>
    <property name="text">
@@ -212,17 +278,105 @@
     </string>
    </property>
   </widget>
+  <widget class="QLabel" name="houseAdvantageLabel">
+   <property name="geometry">
+    <rect>
+     <x>80</x>
+     <y>570</y>
+     <width>311</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel#houseAdvantageLabel {
+    color: #f2d48c;
+    background-color: transparent;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 6px;
+}</string>
+   </property>
+   <property name="text">
+    <string>Press X to see House has better odds</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="bankBalanceLabel">
+   <property name="geometry">
+    <rect>
+     <x>40</x>
+     <y>20</y>
+     <width>251</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel#bankBalanceLabel {
+    color: #F4D58D;
+    font-size: 22px;
+    font-weight: bold;
+    background-color: transparent;
+    padding: 6px;
+}</string>
+   </property>
+   <property name="text">
+    <string>Bank Balance</string>
+   </property>
+  </widget>
   <widget class="QPushButton" name="rulesButton">
    <property name="geometry">
     <rect>
-     <x>1070</x>
+     <x>1020</x>
      <y>30</y>
-     <width>93</width>
-     <height>29</height>
+     <width>141</width>
+     <height>54</height>
     </rect>
    </property>
+   <property name="font">
+    <font>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+    </font>
+   </property>
    <property name="text">
-    <string>PushButton</string>
+    <string>Rules</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="playAgainButton">
+   <property name="geometry">
+    <rect>
+     <x>1020</x>
+     <y>110</y>
+     <width>141</width>
+     <height>54</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+    </font>
+   </property>
+   <property name="text">
+    <string>Play Again</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="mainMenuButton">
+   <property name="geometry">
+    <rect>
+     <x>1020</x>
+     <y>190</y>
+     <width>141</width>
+     <height>54</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <family>Segoe UI</family>
+     <pointsize>-1</pointsize>
+    </font>
+   </property>
+   <property name="text">
+    <string>Main Menu</string>
    </property>
   </widget>
  </widget>

@@ -61,6 +61,36 @@ GameSnapshot Baccarat::getSnapshot() const
     return snapshot;
 }
 
+void Baccarat::finishRound()
+{
+    if (roundOver) {
+        return;
+    }
+
+    int playerScore = getPlayerScore();
+
+    int bankerScore = getBankerScore();
+
+    if (playerScore > bankerScore) {
+
+        player.addWin();
+
+        result = RoundResult::Win;
+    }
+    else if (bankerScore > playerScore) {
+
+        player.addLoss();
+
+        result = RoundResult::Loss;
+    }
+    else {
+
+        result = RoundResult::Tie;
+    }
+
+    roundOver = true;
+}
+
 std::vector<ActionInfo> Baccarat::getAvailableActions() const
 {
     std::vector<ActionInfo> actions;
@@ -80,36 +110,25 @@ std::vector<ActionInfo> Baccarat::getAvailableActions() const
     return actions;
 }
 
-void Baccarat::startRound(const RoundConfig& config) //starts the round right when the
+void Baccarat::startRound(const RoundConfig& config)
 {
-    currentBet = config.initialBet;
-    player.clearHand(); //
-    banker.clearHand();
-
     deck.reset();
     deck.shuffle();
 
-    player.addCard(deck.dealCard());
-    banker.addCard(deck.dealCard());
+    player.clearHand();
+    banker.clearHand();
 
-    player.addCard(deck.dealCard());
-    banker.addCard(deck.dealCard());
+    result = RoundResult::None;
 
     roundOver = false;
-}
 
-bool Baccarat::performAction(const GameAction& action)
-{
-    if (isRoundOver()) {
-        return false;
-    }
+    currentBet = config.initialBet;
 
-    if (action.id == "deal") {
-        playRound();
-        return true;
-    }
+    player.addCard(deck.dealCard());
+    banker.addCard(deck.dealCard());
 
-    return false;
+    player.addCard(deck.dealCard());
+    banker.addCard(deck.dealCard());
 }
 
 int Baccarat::calcScore(
@@ -133,6 +152,7 @@ int Baccarat::calcScore(
 
     return total % 10;
 }
+
 RoundSettlement Baccarat::getSettlement() const
 {
     RoundSettlement settlement;
@@ -146,12 +166,15 @@ RoundSettlement Baccarat::getSettlement() const
     settlement.totalWagered = currentBet;
 
     if (settlement.result == RoundResult::Win) {
+
         settlement.payout = currentBet * 2;
     }
     else if (settlement.result == RoundResult::Tie) {
+
         settlement.payout = currentBet;
     }
     else {
+
         settlement.payout = 0;
     }
 
@@ -185,32 +208,28 @@ std::string Baccarat::getHouseAdvantageExplanation() const
         "Over repeated bets, the casino expects to profit.";
 }
 
-RoundResult Baccarat::getRoundResult() const
+bool Baccarat::performAction(
+    const GameAction& action)
 {
-    if (!isRoundOver() ||
-        getPlayer().getHand().empty() ||
-        getBanker().getHand().empty()) {
-        return RoundResult::None;
+    if (action.id == "deal" && !isRoundOver()) {
+
+        playRound();
+
+        return true;
     }
 
-    int playerScore = getPlayerScore();
-    int bankerScore = getBankerScore();
-
-    if (playerScore > bankerScore) {
-        return RoundResult::Win;
-    }
-    else if (bankerScore > playerScore) {
-        return RoundResult::Loss;
-    }
-    else {
-        return RoundResult::Tie;
-    }
+    return false;
 }
 
+RoundResult Baccarat::getRoundResult() const
+{
+    return result;
+}
 
 std::string Baccarat::getGameName() const {
     return "Baccarat";
 }
+
 void Baccarat::playRound()
 {
     if (roundOver) {
@@ -220,75 +239,84 @@ void Baccarat::playRound()
     int playerScore = getPlayerScore();
     int bankerScore = getBankerScore();
 
-    // Natural 8 or 9: no additional cards.
+    // Natural 8 or 9.
     if (playerScore >= 8 || bankerScore >= 8) {
-        roundOver = true;
+
+        finishRound();
+
+        return;
+    }
+
+    bool playerDrew = false;
+
+    int thirdCardValue = -1;
+
+    // Player draws on totals of 0-5.
+    if (playerScore <= 5) {
+
+        CardPtr thirdCard = deck.dealCard();
+
+        player.addCard(thirdCard);
+
+        playerDrew = true;
+
+        thirdCardValue = static_cast<int>(
+            thirdCard->getRank()
+            );
+
+        if (thirdCardValue == 14) {
+
+            thirdCardValue = 1;
+        }
+        else if (thirdCardValue >= 10) {
+
+            thirdCardValue = 0;
+        }
+    }
+
+    bool bankerDraws = false;
+
+    // Banker drawing rules.
+    if (!playerDrew) {
+
+        bankerDraws = bankerScore <= 5;
     }
     else {
-        bool playerDrew = false;
-        int thirdCardValue = -1;
 
-        // Player draws on totals of 0-5.
-        if (playerScore <= 5) {
-            CardPtr thirdCard = deck.dealCard();
-            player.addCard(thirdCard);
-            playerDrew = true;
+        if (bankerScore <= 2) {
 
-            thirdCardValue = static_cast<int>(
-                thirdCard->getRank()
-                );
-
-            if (thirdCardValue == 14) {
-                thirdCardValue = 1;
-            }
-            else if (thirdCardValue >= 10) {
-                thirdCardValue = 0;
-            }
+            bankerDraws = true;
         }
+        else if (bankerScore == 3) {
 
-        // Standard banker third-card rules.
-        bool bankerDraws = false;
-
-        if (!playerDrew) {
-            bankerDraws = bankerScore <= 5;
+            bankerDraws = thirdCardValue != 8;
         }
-        else {
-            if (bankerScore <= 2) {
-                bankerDraws = true;
-            }
-            else if (bankerScore == 3) {
-                bankerDraws = thirdCardValue != 8;
-            }
-            else if (bankerScore == 4) {
-                bankerDraws =
-                    thirdCardValue >= 2 &&
-                    thirdCardValue <= 7;
-            }
-            else if (bankerScore == 5) {
-                bankerDraws =
-                    thirdCardValue >= 4 &&
-                    thirdCardValue <= 7;
-            }
-            else if (bankerScore == 6) {
-                bankerDraws =
-                    thirdCardValue == 6 ||
-                    thirdCardValue == 7;
-            }
-        }
+        else if (bankerScore == 4) {
 
-        if (bankerDraws) {
-            banker.addCard(deck.dealCard());
+            bankerDraws =
+                thirdCardValue >= 2 &&
+                thirdCardValue <= 7;
         }
+        else if (bankerScore == 5) {
 
-        roundOver = true;
+            bankerDraws =
+                thirdCardValue >= 4 &&
+                thirdCardValue <= 7;
+        }
+        else if (bankerScore == 6) {
+
+            bankerDraws =
+                thirdCardValue == 6 ||
+                thirdCardValue == 7;
+        }
     }
 
-    if (getPlayerScore() > getBankerScore()) {
-        player.addWin();
+    if (bankerDraws) {
+
+        banker.addCard(deck.dealCard());
     }
-    else if (getPlayerScore() < getBankerScore()) {
-        player.addLoss();
-    }
+
+    finishRound();
 }
 
 int Baccarat::getPlayerScore() const
@@ -318,10 +346,7 @@ bool Baccarat::isRoundOver() const
 
 void Baccarat::reset()
 {
-    player.clearHand();
-    banker.clearHand();
-    deck.reset();
-    roundOver = true;
+    startRound(RoundConfig());
 }
 
 RulesTutorial Baccarat::explain_rules() const

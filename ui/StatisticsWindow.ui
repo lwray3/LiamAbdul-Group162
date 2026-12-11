@@ -14,78 +14,50 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">QWidget#StatisticsWindow {
-    background-color: #144627;
-}
-
-QLabel {
-    color: white;
+   <string notr="true">QWidget {
+    background-color: #15452B;
+    color: #FFFFFF;
+    font-family: &quot;Segoe UI&quot;;
     font-size: 18px;
 }
 
-QLabel#titleLabel {
-    font-size: 30px;
-    font-weight: bold;
+QLabel {
+    color: #FFFFFF;
+    background-color: transparent;
+    font-size: 20px;
 }
 
 QPushButton {
-    background-color: #39945a;
-    color: white;
+    background-color: #359557;
+    color: #FFFFFF;
     border: none;
-    border-radius: 6px;
-    padding: 10px 20px;
+    border-radius: 8px;
+    padding: 12px 24px;
     font-size: 18px;
 }
 
 QPushButton:hover {
-    background-color: #45ad6b;
+    background-color: #43AB69;
 }
 
 QPushButton:pressed {
-    background-color: #287440;
+    background-color: #267542;
 }
 
 QComboBox {
-    background-color: #103b23;
-    color: white;
-    border: 2px solid #39945a;
+    background-color: #103822;
+    color: #FFFFFF;
+    border: 2px solid #359557;
     border-radius: 6px;
-    padding: 8px;
-    font-size: 16px;
+    padding: 10px;
+    font-size: 18px;
+    min-height: 35px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #103b23;
-    color: white;
-    selection-background-color: #39945a;
-}
-
-QFrame[frameShape=&quot;6&quot;] {
-    background-color: transparent;
-    border: 2px solid #39945a;
-    border-radius: 8px;
-}
-
-QLabel#winsLabel,
-QLabel#winPercentageLabel {
-    color: #8cdda4;
-    font-size: 24px;
-    font-weight: bold;
-}
-
-QLabel#lossesLabel,
-QLabel#lossPercentageLabel {
-    color: #ffaaaa;
-    font-size: 24px;
-    font-weight: bold;
-}
-
-QLabel#tiesLabel,
-QLabel#tiePercentageLabel,
-QLabel#totalGamesLabel {
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
+    background-color: #103822;
+    color: #FFFFFF;
+    selection-background-color: #359557;
 }</string>
   </property>
   <widget class="QComboBox" name="gameFilterComboBox">
@@ -114,8 +86,8 @@ QLabel#totalGamesLabel {
   <widget class="QLabel" name="winsLabel">
    <property name="geometry">
     <rect>
-     <x>260</x>
-     <y>390</y>
+     <x>250</x>
+     <y>340</y>
      <width>121</width>
      <height>20</height>
     </rect>
@@ -131,7 +103,7 @@ QLabel#totalGamesLabel {
    <property name="geometry">
     <rect>
      <x>520</x>
-     <y>380</y>
+     <y>330</y>
      <width>121</width>
      <height>31</height>
     </rect>
@@ -144,7 +116,7 @@ QLabel#totalGamesLabel {
    <property name="geometry">
     <rect>
      <x>780</x>
-     <y>380</y>
+     <y>330</y>
      <width>121</width>
      <height>41</height>
     </rect>
@@ -203,6 +175,7 @@ QLabel#totalGamesLabel {
    </property>
    <property name="font">
     <font>
+     <family>Segoe UI</family>
      <pointsize>-1</pointsize>
     </font>
    </property>
@@ -212,6 +185,69 @@ QLabel#totalGamesLabel {
    </property>
    <property name="text">
     <string>Main Menu</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="numWins">
+   <property name="geometry">
+    <rect>
+     <x>250</x>
+     <y>390</y>
+     <width>111</width>
+     <height>41</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel {
+    color: #92DEA7;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: transparent;
+}</string>
+   </property>
+   <property name="text">
+    <string>Num Wins</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="numLosses">
+   <property name="geometry">
+    <rect>
+     <x>520</x>
+     <y>390</y>
+     <width>121</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel {
+    color: #FFA5A5;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: transparent;
+}</string>
+   </property>
+   <property name="text">
+    <string>Num Losses</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="numTies">
+   <property name="geometry">
+    <rect>
+     <x>780</x>
+     <y>390</y>
+     <width>121</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">QLabel {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: transparent;
+}</string>
+   </property>
+   <property name="text">
+    <string>Num ties</string>
    </property>
   </widget>
  </widget>

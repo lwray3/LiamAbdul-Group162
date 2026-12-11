@@ -81,6 +81,8 @@ qt_add_executable(CasinoGame_3307
     core/BankAccount.cpp
     core/RoundSettlement.h
     core/RoundConfig.h
+    core/IBankObserver.h
+    core/BetDialog.h
 
 )
 
