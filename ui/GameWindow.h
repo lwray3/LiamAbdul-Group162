@@ -21,7 +21,7 @@ class GameWindow : public QWidget, public IBankObserver
 
 public:
     explicit GameWindow(QWidget* parent = nullptr);
-    ~GameWindow() override = default;
+    ~GameWindow() override;
 
     void setActionLabel(QLabel* label);
 
