@@ -124,11 +124,34 @@ void MainWindow::openGame(
             this,
             [this, windowSlot]() {
 
-                *windowSlot = nullptr; // Reset the window pointer
+                *windowSlot = nullptr;
 
-                manager.clearGame(); // Remove the active game
+                try {
+                    manager.clearGame();
 
-                updateBankBalance(); // Refresh the player's balance
+                    updateBankBalance();
+                }
+                catch (const std::exception& e) {
+
+                    qCritical() << "Game cleanup failed:"
+                                << e.what();
+
+                    QMessageBox::critical(
+                        this,
+                        "Game Cleanup Error",
+                        QString::fromUtf8(e.what())
+                        );
+
+                    this->show();
+
+                    // Prevent opening another game while
+                    // the previous settlement is unresolved.
+                    ui->playBlackjack->setEnabled(false);
+                    ui->playPoker->setEnabled(false);
+                    ui->playBaccarat->setEnabled(false);
+
+                    return;
+                }
 
                 this->show();
                 this->raise();
@@ -217,8 +240,34 @@ void MainWindow::openStatistics()
 
 MainWindow::~MainWindow()
 {
+    // Disconnect cleanup callbacks before destruction.
+    if (blackjackWindow) {
+        disconnect(blackjackWindow, nullptr, this, nullptr);
+        delete blackjackWindow;
+        blackjackWindow = nullptr;
+    }
+
+    if (pokerWindow) {
+        disconnect(pokerWindow, nullptr, this, nullptr);
+        delete pokerWindow;
+        pokerWindow = nullptr;
+    }
+
+    if (baccaratWindow) {
+        disconnect(baccaratWindow, nullptr, this, nullptr);
+        delete baccaratWindow;
+        baccaratWindow = nullptr;
+    }
+
+    if (statisticsWindow) {
+        disconnect(statisticsWindow, nullptr, this, nullptr);
+        delete statisticsWindow;
+        statisticsWindow = nullptr;
+    }
+
     if (bank) {
         bank->remove(this);
     }
+
     delete ui;
 }

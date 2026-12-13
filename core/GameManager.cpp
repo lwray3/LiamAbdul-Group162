@@ -270,7 +270,7 @@ void GameManager::removeBankObserver(
         bank->remove(observer);
     }
 }
-// Set the current game
+
 void GameManager::setGame(
     std::unique_ptr<IGame> game)
 {
@@ -283,9 +283,9 @@ void GameManager::setGame(
     currentGame = std::move(game);
 
     resultRecorded = false;
-
     roundSettled = false;
 }
+
 std::string GameManager::getHouseAdvantageExplanation() const
 {
     if (!currentGame) {
@@ -390,7 +390,9 @@ bool GameManager::recordRoundResult()
 
 void GameManager::clearGame()
 {
-    if (currentGame && currentGame->isRoundOver()) {
+    if (currentGame &&
+        currentGame->isRoundOver() &&
+        (roundActive || roundSettled)) {
 
         if (!settleRound()) {
 
@@ -399,10 +401,6 @@ void GameManager::clearGame()
                 );
         }
     }
-    else if (activeWager > 0) {
-        // Unfinished round is forfeited.
-        activeWager = 0;
-    }
 
     currentGame.reset();
 
@@ -410,4 +408,7 @@ void GameManager::clearGame()
     resultRecorded = false;
     roundSettled = false;
     roundActive = false;
+
+    std::cerr << "Game successfully cleared"
+              << std::endl;
 }
