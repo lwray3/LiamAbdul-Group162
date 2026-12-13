@@ -312,7 +312,7 @@ bool Poker::isRoundOver() const
 
 bool Poker::canCall() const
 {
-    if (roundOver || !playerTurn) { // Cannot call if the round is over or it is not the player's turn
+    if (isRoundOver() || !playerTurn) { // Cannot call if the round is over or it is not the player's turn
         return false;
     }
     int amountToCall = currentBet - playerBet; // Calculate how many chips are needed to match the current bet
@@ -381,7 +381,7 @@ bool Poker::canCheck() const
 
 bool Poker::canRaise(Money  raiseAmount) const
 {
-    if (roundOver || !playerTurn) { // Cannot raise if the round is over or it is not the player's turn
+    if (isRoundOver() || !playerTurn) { // Cannot raise if the round is over or it is not the player's turn
         return false;
     }
     if (raiseAmount < minimumRaise) { // Ensure the raise meets the minimum required amount
