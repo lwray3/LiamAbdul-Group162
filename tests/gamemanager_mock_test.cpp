@@ -143,10 +143,18 @@ TEST(GameManagerMockTest, FailedSaveCanBeRetried)
 }
 
 
+
 TEST(GameManagerMockTest, RestartAllowsAnotherResult)
 {
     MockDataStorage storage;
+
+    EXPECT_CALL(storage, initializeBank(1))
+        .WillOnce(Return(true));
+
+    BankAccount bank(storage, 1);
+
     GameManager manager(storage);
+    manager.setBankAccount(bank);
 
     manager.setGame(std::make_unique<Poker>());
 
@@ -161,8 +169,8 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
             1,
             std::string("Poker"),
             RoundResult::Loss
+            )
         )
-    )
         .Times(2)
         .WillRepeatedly(Return(true));
 
@@ -170,7 +178,7 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
     ASSERT_TRUE(manager.isRoundOver());
     EXPECT_TRUE(manager.recordRoundResult());
 
-    manager.restartRound(20);
+    ASSERT_TRUE(manager.restartRound(0));
 
     ASSERT_FALSE(manager.isRoundOver());
 
@@ -178,6 +186,7 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
     ASSERT_TRUE(manager.isRoundOver());
     EXPECT_TRUE(manager.recordRoundResult());
 }
+
 
 class MockGame : public IGame
 {

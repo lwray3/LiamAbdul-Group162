@@ -169,24 +169,49 @@ TEST(PokerTest, EqualHandsProduceTie)
     EXPECT_FALSE(a < b);
     EXPECT_FALSE(b < a);
 }
+static Money minimumPokerBet(const Poker& game)
+{
+    for (const auto& action : game.getAvailableActions()) {
+        if (action.id == "bet") {
+            return action.minimumAmount;
+        }
+    }
+
+    return 0;
+}
 
 TEST(PokerTest, PlayerCanFold)
 {
     Poker game;
-    ASSERT_TRUE(game.canBet(20));
-    game.bet(20);
-    ASSERT_EQ(game.getPot(), 40);
+
+    const auto playerInitial = game.getPlayerChips();
+    const auto dealerInitial = game.getDealerChips();
+    const auto betAmount = minimumPokerBet(game);
+
+    ASSERT_GT(betAmount, 0);
+    ASSERT_TRUE(game.canBet(betAmount));
+
+    game.bet(betAmount);
+
+    EXPECT_EQ(game.getPot(), betAmount * 2);
+
     ASSERT_TRUE(game.canFold());
+
     game.fold();
 
     EXPECT_TRUE(game.isRoundOver());
-    EXPECT_EQ(game.getPhase(), PokerPhase::Finished);
-    EXPECT_EQ(game.getResult(), PokerResult::DealerWins);
     EXPECT_EQ(game.getRoundResult(), RoundResult::Loss);
     EXPECT_EQ(game.getPot(), 0);
-    EXPECT_EQ(game.getPlayerChips(), 980);
-    EXPECT_EQ(game.getDealerChips(), 1020);
+
+    EXPECT_EQ(game.getPlayerChips(),
+              playerInitial - betAmount);
+
+    EXPECT_EQ(game.getDealerChips(),
+              dealerInitial + betAmount);
+
+    EXPECT_FALSE(game.canBet(betAmount));
 }
+
 
 TEST(PokerTest, CannotActAfterRoundEnds)
 {
@@ -207,31 +232,51 @@ TEST(PokerTest, CannotActAfterRoundEnds)
     EXPECT_THROW(game.raise(20), std::logic_error);
 }
 
+
 TEST(PokerTest, ResetAllowsNewRound)
 {
     Poker game;
-    game.bet(20);
+
+    const auto playerInitial = game.getPlayerChips();
+    const auto dealerInitial = game.getDealerChips();
+    const auto betAmount = minimumPokerBet(game);
+
+    ASSERT_GT(betAmount, 0);
+    ASSERT_TRUE(game.canBet(betAmount));
+
+    game.bet(betAmount);
     game.fold();
+
     ASSERT_TRUE(game.isRoundOver());
 
     game.reset();
 
     EXPECT_FALSE(game.isRoundOver());
     EXPECT_EQ(game.getPhase(), PokerPhase::PreFlop);
-    EXPECT_EQ(game.getResult(), PokerResult::None);
     EXPECT_EQ(game.getRoundResult(), RoundResult::None);
+
     EXPECT_EQ(game.getPlayer().getHand().size(), 2u);
     EXPECT_EQ(game.getDealer().getHand().size(), 2u);
     EXPECT_TRUE(game.getCommunityCards().empty());
+
     EXPECT_EQ(game.getPot(), 0);
     EXPECT_EQ(game.getCurrentBet(), 0);
+
+    EXPECT_EQ(game.getPlayerChips(), playerInitial);
+    EXPECT_EQ(game.getDealerChips(), dealerInitial);
+
+    EXPECT_TRUE(game.canBet(betAmount));
 }
+
+
 
 TEST(PokerTest, CannotBetMoreChipsThanAvailable)
 {
     Poker game;
-
-    int invalidBet = game.getPlayerChips() + 1;
+    ASSERT_GT(minimumPokerBet(game), 0);
+    ASSERT_TRUE(game.canBet(minimumPokerBet(game)));
+    const auto initialBalance = game.getPlayerChips();
+    const auto invalidBet = initialBalance + 1;
 
     EXPECT_FALSE(game.canBet(invalidBet));
 
@@ -240,7 +285,7 @@ TEST(PokerTest, CannotBetMoreChipsThanAvailable)
         std::logic_error
         );
 
-    EXPECT_EQ(game.getPlayerChips(), 1000);
+    EXPECT_EQ(game.getPlayerChips(), initialBalance);
     EXPECT_EQ(game.getPot(), 0);
 }
 

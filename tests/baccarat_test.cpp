@@ -122,24 +122,25 @@ TEST(BaccaratTest, CannotPlayCompletedRoundAgain)
     EXPECT_EQ(game.getBankerScore(), bankerScore);
 }
 
-TEST(BaccaratTest, ResetClearsHandsAndAllowsNewRound)
+
+TEST(BaccaratTest, ResetStartsFreshRound)
 {
     Baccarat game;
-    game.startRound(RoundConfig{});
 
     game.playRound();
     ASSERT_TRUE(game.isRoundOver());
 
     game.reset();
 
-    EXPECT_TRUE(game.getPlayer().getHand().empty());
-    EXPECT_TRUE(game.getBanker().getHand().empty());
-    EXPECT_TRUE(game.isRoundOver());
-
-    game.startRound(RoundConfig{});
-
     EXPECT_FALSE(game.isRoundOver());
+    EXPECT_EQ(game.getRoundResult(), RoundResult::None);
 
     EXPECT_EQ(game.getPlayer().getHand().size(), 2u);
     EXPECT_EQ(game.getBanker().getHand().size(), 2u);
+
+    game.playRound();
+
+    EXPECT_TRUE(game.isRoundOver());
+    EXPECT_NE(game.getRoundResult(), RoundResult::None);
 }
+
