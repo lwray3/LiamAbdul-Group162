@@ -33,19 +33,23 @@ class MockStatisticsStorage : public IDataStorage
 public:
     MOCK_METHOD(bool, initialize, (), (override));
 
-    MOCK_METHOD(
-        bool,
-        recordResult,
-        (int, const std::string&, RoundResult),
-        (override)
-    );
+    MOCK_METHOD(bool, initializeBank,
+                (int playerId), (override));
 
-    MOCK_METHOD(
-        PlayerStats,
-        getStatistics,
-        (int, const std::string&),
-        (const, override)
-    );
+    MOCK_METHOD(std::int64_t, getBalance,
+                (int playerId), (const, override));
+
+    MOCK_METHOD(bool, changeBalance,
+                (int playerId, std::int64_t amount),
+                (override));
+
+    MOCK_METHOD(bool, recordResult,
+                (int, const std::string&, RoundResult),
+                (override));
+
+    MOCK_METHOD(PlayerStats, getStatistics,
+                (int, const std::string&),
+                (const, override));
 };
 
 void expectStatisticsLabel(

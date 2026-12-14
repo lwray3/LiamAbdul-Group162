@@ -1,4 +1,4 @@
-
+#include "core/BlackjackCreator.h"
 #include <gtest/gtest.h>
 
 #include "core/Blackjack.h"
@@ -6,11 +6,30 @@
 #include <memory>
 #include <vector>
 
+static std::unique_ptr<Blackjack> createBlackjackForTest()
+{
+    GameFactory factory;
+
+    factory.registerCreator(
+        "Blackjack", std::make_unique<BlackjackCreator>()
+        );
+
+    auto game = factory.createGame("Blackjack");
+
+    auto* blackjack = dynamic_cast<Blackjack*>(game.get());
+
+    if (!blackjack)
+        return nullptr;
+
+    game.release();
+
+    return std::unique_ptr<Blackjack>(blackjack);
+}
 TEST(BlackjackTest, StartsWithTwoCardsEach)
 {
-    auto game = GameFactory::createBlackjack();
+    auto game = createBlackjackForTest();
 
-    game->startRound();
+    game->startRound(RoundConfig{});
 
     EXPECT_EQ(
         game->getPlayer().getHand().size(),
@@ -25,16 +44,18 @@ TEST(BlackjackTest, StartsWithTwoCardsEach)
 
 TEST(BlackjackTest, SeparateGamesHaveIndependentHands)
 {
-    auto gameA = GameFactory::createBlackjack();
-    auto gameB = GameFactory::createBlackjack();
+    auto gameA = createBlackjackForTest();
+    auto gameB = createBlackjackForTest();
 
+    ASSERT_NE(gameA, nullptr);
+    ASSERT_NE(gameB, nullptr);
     const auto playerCardsBefore =
         gameB->getPlayer().getHand().size();
 
     const auto dealerCardsBefore =
         gameB->getDealer().getHand().size();
 
-    gameA->startRound();
+    gameA->startRound(RoundConfig{});
 
     EXPECT_EQ(gameA->getPlayer().getHand().size(), 2u);
     EXPECT_EQ(gameA->getDealer().getHand().size(), 2u);
@@ -53,7 +74,7 @@ TEST(BlackjackTest, SeparateGamesHaveIndependentHands)
 
 TEST(BlackjackTest, NewGameAlreadyHasInitialCards)
 {
-    auto game = GameFactory::createBlackjack();
+    auto game = createBlackjackForTest();
 
     EXPECT_EQ(
         game->getPlayer().getHand().size(),
@@ -69,7 +90,7 @@ TEST(BlackjackTest, NewGameAlreadyHasInitialCards)
 
 TEST(BlackjackTest, AceCountsAsOneToAvoidBust)
 {
-    auto game = GameFactory::createBlackjack();
+    auto game = createBlackjackForTest();
 
     std::vector<CardPtr> hand = {
         std::make_shared<Card>(Rank::ace, Suit::hearts),
@@ -83,7 +104,7 @@ TEST(BlackjackTest, AceCountsAsOneToAvoidBust)
 
 TEST(BlackjackTest, AceCountsAsElevenWhenSafe)
 {
-    auto game = GameFactory::createBlackjack();
+    auto game = createBlackjackForTest();
 
     std::vector<CardPtr> hand = {
         std::make_shared<Card>(Rank::ace, Suit::hearts),
@@ -96,7 +117,7 @@ TEST(BlackjackTest, AceCountsAsElevenWhenSafe)
 
 TEST(BlackjackTest, MultipleAcesAreHandledCorrectly)
 {
-    auto game = GameFactory::createBlackjack();
+    auto game = createBlackjackForTest();
 
     std::vector<CardPtr> hand = {
         std::make_shared<Card>(Rank::ace, Suit::hearts),

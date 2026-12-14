@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
-
+#include "core/PokerCreator.h"
 static std::vector<CardPtr> makePokerHand(
     std::initializer_list<std::pair<Rank, Suit>> cards)
 {
@@ -22,17 +22,27 @@ static std::vector<CardPtr> makePokerHand(
     return hand;
 }
 
+static std::unique_ptr<IGame> createPokerForTest()
+{
+    GameFactory factory;
+    factory.registerCreator(
+        "Poker", std::make_unique<PokerCreator>()
+        );
+
+    return factory.createGame("Poker");
+}
+
 TEST(PokerTest, FactoryCreatesPokerGame)
 {
-    auto game = GameFactory::createPoker();
+    auto game = createPokerForTest();
     ASSERT_NE(game, nullptr);
     EXPECT_NE(dynamic_cast<Poker*>(game.get()), nullptr);
 }
 
 TEST(PokerTest, FactoryCreatesIndependentPokerInstances)
 {
-    auto gameA = GameFactory::createPoker();
-    auto gameB = GameFactory::createPoker();
+    auto gameA = createPokerForTest();
+    auto gameB = createPokerForTest();
 
     ASSERT_NE(gameA, nullptr);
     ASSERT_NE(gameB, nullptr);
@@ -42,7 +52,7 @@ TEST(PokerTest, FactoryCreatesIndependentPokerInstances)
 TEST(PokerTest, NewRoundDealsCorrectCards)
 {
     Poker game;
-    game.startRound();
+    game.startRound(RoundConfig{});
 
     EXPECT_EQ(game.getPhase(), PokerPhase::PreFlop);
     EXPECT_FALSE(game.isRoundOver());
