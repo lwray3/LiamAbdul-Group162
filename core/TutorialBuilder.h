@@ -13,11 +13,8 @@ private:
 
 public:
     TutorialBuilder() = default;
-
     TutorialBuilder& setTitle(const std::string& title);
-
     TutorialBuilder& addStep(const std::string& step);
-
     RulesTutorial build() const;
 };
 
