@@ -477,6 +477,8 @@ void Poker::fold()
     pot = 0; // Clear the pot
     player.addLoss(); // Increment the player's loss count
     phase = PokerPhase::Finished; // Mark the round as finished
+    roundOver = true;
+    playerTurn = false;
 }
 
 void Poker::advancePhase()

@@ -1,14 +1,35 @@
-
+#include "core/BaccaratCreator.h"
 #include <gtest/gtest.h>
 
 #include "core/Baccarat.h"
 #include "core/GameFactory.h"
 
+static std::unique_ptr<Baccarat> createBaccaratForTest()
+{
+    GameFactory factory;
+
+    factory.registerCreator(
+        "Baccarat", std::make_unique<BaccaratCreator>()
+        );
+
+    auto game = factory.createGame("Baccarat");
+
+    auto* baccarat = dynamic_cast<Baccarat*>(game.get());
+
+    if (!baccarat)
+        return nullptr;
+
+    game.release();
+
+    return std::unique_ptr<Baccarat>(baccarat);
+}
+
 TEST(BaccaratTest, CompletedRoundHasTwoOrThreeCardsPerHand)
 {
-    auto game = GameFactory::createBaccarat();
+    auto game = createBaccaratForTest();
+    ASSERT_NE(game, nullptr);
 
-    game->startRound();
+    game->startRound(RoundConfig{});
     game->playRound();
 
     const auto playerCards =
@@ -76,6 +97,8 @@ INSTANTIATE_TEST_SUITE_P(
 TEST(BaccaratTest, CannotPlayCompletedRoundAgain)
 {
     Baccarat game;
+    game.startRound(RoundConfig{});
+
 
     EXPECT_FALSE(game.isRoundOver());
 
@@ -99,7 +122,8 @@ TEST(BaccaratTest, CannotPlayCompletedRoundAgain)
     EXPECT_EQ(game.getBankerScore(), bankerScore);
 }
 
-TEST(BaccaratTest, ResetClearsHandsAndAllowsNewRound)
+
+TEST(BaccaratTest, ResetStartsFreshRound)
 {
     Baccarat game;
 
@@ -108,14 +132,15 @@ TEST(BaccaratTest, ResetClearsHandsAndAllowsNewRound)
 
     game.reset();
 
-    EXPECT_TRUE(game.getPlayer().getHand().empty());
-    EXPECT_TRUE(game.getBanker().getHand().empty());
-    EXPECT_TRUE(game.isRoundOver());
-
-    game.startRound();
-
     EXPECT_FALSE(game.isRoundOver());
+    EXPECT_EQ(game.getRoundResult(), RoundResult::None);
 
     EXPECT_EQ(game.getPlayer().getHand().size(), 2u);
     EXPECT_EQ(game.getBanker().getHand().size(), 2u);
+
+    game.playRound();
+
+    EXPECT_TRUE(game.isRoundOver());
+    EXPECT_NE(game.getRoundResult(), RoundResult::None);
 }
+

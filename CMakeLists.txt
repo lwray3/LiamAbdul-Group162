@@ -154,7 +154,6 @@ add_executable(MirageTests
     tests/poker_test.cpp
     tests/blackjack_test.cpp
     tests/baccarat_test.cpp
-    tests/blackjack_test.cpp
     core/TutorialBuilder.cpp
     core/RulesTutorial.cpp
     core/Blackjack.cpp
@@ -173,6 +172,7 @@ add_executable(MirageTests
     ui/statisticswindow.cpp
     ui/statisticswindow.h
     ui/statisticswindow.ui
+    core/BankAccount.cpp
 )
 
 target_include_directories(MirageTests PRIVATE
@@ -183,6 +183,7 @@ target_include_directories(MirageTests PRIVATE
 target_link_libraries(MirageTests PRIVATE
     Qt6::Core
     Qt6::Widgets
+    Qt6::Sql
     GTest::gmock_main
 )
 

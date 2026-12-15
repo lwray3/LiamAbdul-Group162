@@ -17,29 +17,28 @@ using ::testing::Return;
 class MockDataStorage : public IDataStorage
 {
 public:
-    MOCK_METHOD(
-        bool,
-        initialize,
-        (),
-        (override)
-    );
+    MOCK_METHOD(bool, initialize, (), (override));
 
-    MOCK_METHOD(
-        bool,
-        recordResult,
-        (int playerId,
-         const std::string& gameType,
-         RoundResult result),
-        (override)
-    );
+    MOCK_METHOD(bool, initializeBank,
+                (int playerId), (override));
 
-    MOCK_METHOD(
-        PlayerStats,
-        getStatistics,
-        (int playerId,
-         const std::string& gameType),
-        (const, override)
-    );
+    MOCK_METHOD(std::int64_t, getBalance,
+                (int playerId), (const, override));
+
+    MOCK_METHOD(bool, changeBalance,
+                (int playerId, std::int64_t amount),
+                (override));
+
+    MOCK_METHOD(bool, recordResult,
+                (int playerId,
+                 const std::string& gameType,
+                 RoundResult result),
+                (override));
+
+    MOCK_METHOD(PlayerStats, getStatistics,
+                (int playerId,
+                 const std::string& gameType),
+                (const, override));
 };
 
 
@@ -144,10 +143,18 @@ TEST(GameManagerMockTest, FailedSaveCanBeRetried)
 }
 
 
+
 TEST(GameManagerMockTest, RestartAllowsAnotherResult)
 {
     MockDataStorage storage;
+
+    EXPECT_CALL(storage, initializeBank(1))
+        .WillOnce(Return(true));
+
+    BankAccount bank(storage, 1);
+
     GameManager manager(storage);
+    manager.setBankAccount(bank);
 
     manager.setGame(std::make_unique<Poker>());
 
@@ -162,8 +169,8 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
             1,
             std::string("Poker"),
             RoundResult::Loss
+            )
         )
-    )
         .Times(2)
         .WillRepeatedly(Return(true));
 
@@ -171,7 +178,7 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
     ASSERT_TRUE(manager.isRoundOver());
     EXPECT_TRUE(manager.recordRoundResult());
 
-    manager.restartRound();
+    ASSERT_TRUE(manager.restartRound(0));
 
     ASSERT_FALSE(manager.isRoundOver());
 
@@ -180,40 +187,42 @@ TEST(GameManagerMockTest, RestartAllowsAnotherResult)
     EXPECT_TRUE(manager.recordRoundResult());
 }
 
+
 class MockGame : public IGame
 {
 public:
-    MOCK_METHOD(void, startRound, (), (override));
+    MOCK_METHOD(void, startRound,
+                (const RoundConfig&), (override));
 
-    MOCK_METHOD(
-        RulesTutorial,
-        explain_rules,
-        (),
-        (const, override)
-    );
+    MOCK_METHOD(RulesTutorial, explain_rules,
+                (), (const, override));
 
-    MOCK_METHOD(void, reset, (), (override));
+    MOCK_METHOD(void, reset,
+                (), (override));
 
-    MOCK_METHOD(
-        bool,
-        isRoundOver,
-        (),
-        (const, override)
-    );
+    MOCK_METHOD(bool, isRoundOver,
+                (), (const, override));
 
-    MOCK_METHOD(
-        RoundResult,
-        getRoundResult,
-        (),
-        (const, override)
-    );
+    MOCK_METHOD(std::string, getHouseAdvantageExplanation,
+                (), (const, override));
 
-    MOCK_METHOD(
-        std::string,
-        getGameName,
-        (),
-        (const, override)
-    );
+    MOCK_METHOD(RoundResult, getRoundResult,
+                (), (const, override));
+
+    MOCK_METHOD(std::string, getGameName,
+                (), (const, override));
+
+    MOCK_METHOD(bool, performAction,
+                (const GameAction&), (override));
+
+    MOCK_METHOD(std::vector<ActionInfo>, getAvailableActions,
+                (), (const, override));
+
+    MOCK_METHOD(RoundSettlement, getSettlement,
+                (), (const, override));
+
+    MOCK_METHOD(GameSnapshot, getSnapshot,
+                (), (const, override));
 };
 
 TEST(GameManagerMockTest, MockUnfinishedGameDoesNotSave)

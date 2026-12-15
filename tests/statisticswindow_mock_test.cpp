@@ -33,19 +33,23 @@ class MockStatisticsStorage : public IDataStorage
 public:
     MOCK_METHOD(bool, initialize, (), (override));
 
-    MOCK_METHOD(
-        bool,
-        recordResult,
-        (int, const std::string&, RoundResult),
-        (override)
-    );
+    MOCK_METHOD(bool, initializeBank,
+                (int playerId), (override));
 
-    MOCK_METHOD(
-        PlayerStats,
-        getStatistics,
-        (int, const std::string&),
-        (const, override)
-    );
+    MOCK_METHOD(std::int64_t, getBalance,
+                (int playerId), (const, override));
+
+    MOCK_METHOD(bool, changeBalance,
+                (int playerId, std::int64_t amount),
+                (override));
+
+    MOCK_METHOD(bool, recordResult,
+                (int, const std::string&, RoundResult),
+                (override));
+
+    MOCK_METHOD(PlayerStats, getStatistics,
+                (int, const std::string&),
+                (const, override));
 };
 
 void expectStatisticsLabel(
@@ -85,13 +89,13 @@ TEST(StatisticsWindowMockTest, LoadsAllGamesOnOpening)
         window, "totalGamesLabel", "5");
 
     expectStatisticsLabel(
-        window, "winsLabel", "3");
+        window, "numWins", "3");
 
     expectStatisticsLabel(
-        window, "lossesLabel", "1");
+        window, "numLosses", "1");
 
     expectStatisticsLabel(
-        window, "tiesLabel", "1");
+        window, "numTies", "1");
 
     expectStatisticsLabel(
         window, "winPercentageLabel", "60.00%");
@@ -145,7 +149,7 @@ TEST(StatisticsWindowMockTest, FilterQueriesSelectedGame)
         window, "totalGamesLabel", "3");
 
     expectStatisticsLabel(
-        window, "winsLabel", "2");
+        window, "numWins", "2");
 
     expectStatisticsLabel(
         window, "winPercentageLabel", "66.67%");
@@ -240,5 +244,5 @@ TEST(StatisticsWindowMockTest, SwitchingBackRestoresAllGames)
         window, "totalGamesLabel", "5");
 
     expectStatisticsLabel(
-        window, "winsLabel", "3");
+        window, "numWins", "3");
 }
