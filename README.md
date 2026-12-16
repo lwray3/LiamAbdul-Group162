@@ -151,3 +151,7 @@ than depending on a particular shuffle order.
 
 - Liam Wray (251230783)
 - Abdul Hasna (251312802)
+
+## Video Links: 
+- Liam's Video: https://youtu.be/BzccSl-iAtc
+- Abdul's Videos: https://youtu.be/OFEv-fscP1M?si=IYpiXADcuZW2J99E, https://www.youtube.com/watch?v=UGYthrQvGwE
