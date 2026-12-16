@@ -1,0 +1,88 @@
+Internal ctest changing into directory: C:/Users/abdul/3307Project_2/build/Desktop_Qt_6_10_1_MinGW_64_bit-Debug
+Test project C:/Users/abdul/3307Project_2/build/Desktop_Qt_6_10_1_MinGW_64_bit-Debug
+      Start  1: StatisticsWindowMockTest.LoadsAllGamesOnOpening
+ 1/41 Test  #1: StatisticsWindowMockTest.LoadsAllGamesOnOpening ..............................................................................................................................   Passed    0.63 sec
+      Start  2: StatisticsWindowMockTest.FilterQueriesSelectedGame
+ 2/41 Test  #2: StatisticsWindowMockTest.FilterQueriesSelectedGame ...........................................................................................................................   Passed    0.05 sec
+      Start  3: StatisticsWindowMockTest.ZeroGamesDisplaysZeroPercentages
+ 3/41 Test  #3: StatisticsWindowMockTest.ZeroGamesDisplaysZeroPercentages ....................................................................................................................   Passed    0.05 sec
+      Start  4: StatisticsWindowMockTest.SwitchingBackRestoresAllGames
+ 4/41 Test  #4: StatisticsWindowMockTest.SwitchingBackRestoresAllGames .......................................................................................................................   Passed    0.05 sec
+      Start  5: GameManagerMockTest.NoGameDoesNotWrite
+ 5/41 Test  #5: GameManagerMockTest.NoGameDoesNotWrite .......................................................................................................................................   Passed    0.03 sec
+      Start  6: GameManagerMockTest.ActiveRoundDoesNotWrite
+ 6/41 Test  #6: GameManagerMockTest.ActiveRoundDoesNotWrite ..................................................................................................................................   Passed    0.03 sec
+      Start  7: GameManagerMockTest.CompletedRoundSavedExactlyOnce
+ 7/41 Test  #7: GameManagerMockTest.CompletedRoundSavedExactlyOnce ...........................................................................................................................   Passed    0.03 sec
+      Start  8: GameManagerMockTest.FailedSaveCanBeRetried
+ 8/41 Test  #8: GameManagerMockTest.FailedSaveCanBeRetried ...................................................................................................................................   Passed    0.03 sec
+      Start  9: GameManagerMockTest.RestartAllowsAnotherResult
+ 9/41 Test  #9: GameManagerMockTest.RestartAllowsAnotherResult ...............................................................................................................................   Passed    0.03 sec
+      Start 10: GameManagerMockTest.MockUnfinishedGameDoesNotSave
+10/41 Test #10: GameManagerMockTest.MockUnfinishedGameDoesNotSave ............................................................................................................................   Passed    0.03 sec
+      Start 11: GameManagerMockTest.MockGameResultSavedInCorrectOrder
+11/41 Test #11: GameManagerMockTest.MockGameResultSavedInCorrectOrder ........................................................................................................................   Passed    0.03 sec
+      Start 12: GameManagerMockTest.NoResultDoesNotWrite
+12/41 Test #12: GameManagerMockTest.NoResultDoesNotWrite .....................................................................................................................................   Passed    0.03 sec
+      Start 13: BaccaratTest.CompletedRoundHasTwoOrThreeCardsPerHand
+13/41 Test #13: BaccaratTest.CompletedRoundHasTwoOrThreeCardsPerHand .........................................................................................................................   Passed    0.03 sec
+      Start 14: BaccaratTest.CannotPlayCompletedRoundAgain
+14/41 Test #14: BaccaratTest.CannotPlayCompletedRoundAgain ...................................................................................................................................   Passed    0.03 sec
+      Start 15: BaccaratTest.ResetClearsHandsAndAllowsNewRound
+15/41 Test #15: BaccaratTest.ResetClearsHandsAndAllowsNewRound ...............................................................................................................................   Passed    0.03 sec
+      Start 16: BlackjackTest.StartsWithTwoCardsEach
+16/41 Test #16: BlackjackTest.StartsWithTwoCardsEach .........................................................................................................................................   Passed    0.03 sec
+      Start 17: BlackjackTest.SeparateGamesHaveIndependentHands
+17/41 Test #17: BlackjackTest.SeparateGamesHaveIndependentHands ..............................................................................................................................   Passed    0.03 sec
+      Start 18: BlackjackTest.NewGameAlreadyHasInitialCards
+18/41 Test #18: BlackjackTest.NewGameAlreadyHasInitialCards ..................................................................................................................................   Passed    0.03 sec
+      Start 19: BlackjackTest.AceCountsAsOneToAvoidBust
+19/41 Test #19: BlackjackTest.AceCountsAsOneToAvoidBust ......................................................................................................................................   Passed    0.03 sec
+      Start 20: BlackjackTest.AceCountsAsElevenWhenSafe
+20/41 Test #20: BlackjackTest.AceCountsAsElevenWhenSafe ......................................................................................................................................   Passed    0.03 sec
+      Start 21: BlackjackTest.MultipleAcesAreHandledCorrectly
+21/41 Test #21: BlackjackTest.MultipleAcesAreHandledCorrectly ................................................................................................................................   Passed    0.03 sec
+      Start 22: PokerTest.FactoryCreatesPokerGame
+22/41 Test #22: PokerTest.FactoryCreatesPokerGame ............................................................................................................................................   Passed    0.03 sec
+      Start 23: PokerTest.FactoryCreatesIndependentPokerInstances
+23/41 Test #23: PokerTest.FactoryCreatesIndependentPokerInstances ............................................................................................................................   Passed    0.03 sec
+      Start 24: PokerTest.NewRoundDealsCorrectCards
+24/41 Test #24: PokerTest.NewRoundDealsCorrectCards ..........................................................................................................................................   Passed    0.03 sec
+      Start 25: PokerTest.RecognizesPokerHandRankings
+25/41 Test #25: PokerTest.RecognizesPokerHandRankings ........................................................................................................................................   Passed    0.03 sec
+      Start 26: PokerTest.HigherRankedHandWins
+26/41 Test #26: PokerTest.HigherRankedHandWins ...............................................................................................................................................   Passed    0.03 sec
+      Start 27: PokerTest.EqualHandsProduceTie
+27/41 Test #27: PokerTest.EqualHandsProduceTie ...............................................................................................................................................   Passed    0.03 sec
+      Start 28: PokerTest.PlayerCanFold
+28/41 Test #28: PokerTest.PlayerCanFold ......................................................................................................................................................   Passed    0.03 sec
+      Start 29: PokerTest.CannotActAfterRoundEnds
+29/41 Test #29: PokerTest.CannotActAfterRoundEnds ............................................................................................................................................   Passed    0.03 sec
+      Start 30: PokerTest.ResetAllowsNewRound
+30/41 Test #30: PokerTest.ResetAllowsNewRound ................................................................................................................................................   Passed    0.03 sec
+      Start 31: PokerTest.CannotBetMoreChipsThanAvailable
+31/41 Test #31: PokerTest.CannotBetMoreChipsThanAvailable ....................................................................................................................................   Passed    0.03 sec
+      Start 32: DeckTest.FreshDeckContains52UniqueCards
+32/41 Test #32: DeckTest.FreshDeckContains52UniqueCards ......................................................................................................................................   Passed    0.03 sec
+      Start 33: DeckTest.DealingPastEndThrows
+33/41 Test #33: DeckTest.DealingPastEndThrows ................................................................................................................................................   Passed    0.03 sec
+      Start 34: DeckTest.ResetRestoresFullDeck
+34/41 Test #34: DeckTest.ResetRestoresFullDeck ...............................................................................................................................................   Passed    0.03 sec
+      Start 35: DeckTest.ShufflePreservesAllCards
+35/41 Test #35: DeckTest.ShufflePreservesAllCards ............................................................................................................................................   Passed    0.03 sec
+      Start 36: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <20-A9 3C-BC 32-02 00-00 28-A9 3C-BC 32-02 00-00 28-A9 3C-BC 32-02 00-00 05-00 00-00 73-74 73-00>
+36/41 Test #36: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <20-A9 3C-BC 32-02 00-00 28-A9 3C-BC 32-02 00-00 28-A9 3C-BC 32-02 00-00 05-00 00-00 73-74 73-00> ...   Passed    0.03 sec
+      Start 37: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <C0-AA 3C-BC 32-02 00-00 C8-AA 3C-BC 32-02 00-00 C8-AA 3C-BC 32-02 00-00 00-00 00-00 00-00 00-00>
+37/41 Test #37: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <C0-AA 3C-BC 32-02 00-00 C8-AA 3C-BC 32-02 00-00 C8-AA 3C-BC 32-02 00-00 00-00 00-00 00-00 00-00> ...   Passed    0.03 sec
+      Start 38: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <00-AA 3C-BC 32-02 00-00 08-AA 3C-BC 32-02 00-00 08-AA 3C-BC 32-02 00-00 08-00 00-00 00-00 00-00>
+38/41 Test #38: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <00-AA 3C-BC 32-02 00-00 08-AA 3C-BC 32-02 00-00 08-AA 3C-BC 32-02 00-00 08-00 00-00 00-00 00-00> ...   Passed    0.03 sec
+      Start 39: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <90-A8 3C-BC 32-02 00-00 98-A8 3C-BC 32-02 00-00 98-A8 3C-BC 32-02 00-00 08-00 00-00 00-00 00-00>
+39/41 Test #39: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <90-A8 3C-BC 32-02 00-00 98-A8 3C-BC 32-02 00-00 98-A8 3C-BC 32-02 00-00 08-00 00-00 00-00 00-00> ...   Passed    0.03 sec
+      Start 40: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <A0-75 B9-BD 32-02 00-00 AC-75 B9-BD 32-02 00-00 AC-75 B9-BD 32-02 00-00 01-00 00-00 00-00 00-00>
+40/41 Test #40: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <A0-75 B9-BD 32-02 00-00 AC-75 B9-BD 32-02 00-00 AC-75 B9-BD 32-02 00-00 01-00 00-00 00-00 00-00> ...   Passed    0.03 sec
+      Start 41: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <C0-77 B9-BD 32-02 00-00 CC-77 B9-BD 32-02 00-00 CC-77 B9-BD 32-02 00-00 05-00 00-00 00-00 00-00>
+41/41 Test #41: BaccaratExamples/BaccaratScoreTest.CalculatesCorrectScore/32-byte object <C0-77 B9-BD 32-02 00-00 CC-77 B9-BD 32-02 00-00 CC-77 B9-BD 32-02 00-00 05-00 00-00 00-00 00-00> ...   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 41
+
+Total Test time (real) =   1.99 sec

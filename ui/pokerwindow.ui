@@ -117,7 +117,7 @@
   <widget class="QPushButton" name="CheckButton">
    <property name="geometry">
     <rect>
-     <x>220</x>
+     <x>260</x>
      <y>490</y>
      <width>101</width>
      <height>31</height>
@@ -140,23 +140,10 @@
     <string>Call</string>
    </property>
   </widget>
-  <widget class="QPushButton" name="RaiseButton">
-   <property name="geometry">
-    <rect>
-     <x>710</x>
-     <y>490</y>
-     <width>101</width>
-     <height>31</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Raise</string>
-   </property>
-  </widget>
   <widget class="QPushButton" name="FoldButton">
    <property name="geometry">
     <rect>
-     <x>540</x>
+     <x>660</x>
      <y>490</y>
      <width>101</width>
      <height>31</height>
@@ -300,14 +287,14 @@
   <widget class="QPushButton" name="BetButton">
    <property name="geometry">
     <rect>
-     <x>390</x>
+     <x>470</x>
      <y>490</y>
      <width>91</width>
      <height>31</height>
     </rect>
    </property>
    <property name="text">
-    <string>Bet</string>
+    <string>Raise</string>
    </property>
   </widget>
   <widget class="QSpinBox" name="raiseAmountSpinBox">
