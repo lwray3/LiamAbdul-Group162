@@ -149,7 +149,6 @@ void MainWindow::openGame(
                     ui->playBlackjack->setEnabled(false);
                     ui->playPoker->setEnabled(false);
                     ui->playBaccarat->setEnabled(false);
-
                     return;
                 }
 
@@ -170,7 +169,6 @@ void MainWindow::openGame(
 void MainWindow::openBlackjack()
 {
     qDebug() << "Play Blackjack button clicked!";
-
     openGame("Blackjack", blackjackWindow);
 }
 
@@ -178,7 +176,6 @@ void MainWindow::openBlackjack()
 void MainWindow::openPoker()
 {
     qDebug() << "Play Poker button clicked!";
-
     openGame("Poker", pokerWindow, false);
 }
 

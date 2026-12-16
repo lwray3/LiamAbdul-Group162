@@ -45,9 +45,6 @@ PokerWindow::PokerWindow(
     connect(ui->CallButton, &QPushButton::clicked,
             this, &PokerWindow::onCall);
 
-    connect(ui->RaiseButton, &QPushButton::clicked,
-            this, &PokerWindow::onRaise);
-
     connect(ui->BetButton, &QPushButton::clicked,
             this, &PokerWindow::onBet);
 
@@ -468,11 +465,6 @@ void PokerWindow::updateButtons()
     ui->BetButton->setEnabled(
         canInteract &&
         manager.isActionAvailable("bet", amount)
-        );
-
-    ui->RaiseButton->setEnabled(
-        canInteract &&
-        manager.isActionAvailable("raise", amount)
         );
 }
 void PokerWindow::finishRoundDisplay()

@@ -18,18 +18,15 @@ void GameFactory::registerCreator(
 }
 
 
-std::unique_ptr<IGame> GameFactory::createGame(
-    const std::string& gameName) const
+std::unique_ptr<IGame> GameFactory::createGame(const std::string& gameName) const
 {
-    auto it = creators.find(gameName);
+    auto da_game = creators.find(gameName);
 
-    if (it == creators.end()) {
-        throw std::invalid_argument(
-            "Unknown game: " + gameName
-            );
+    if (da_game == creators.end()) {
+        throw std::invalid_argument("Unknown game: " + gameName);
     }
 
-    return it->second->createGame();
+    return da_game->second->createGame();
 }
 
 

@@ -36,13 +36,10 @@ void GameWindow::setupHouseAdvantageShortcut(
         QKeySequence(Qt::Key_X),
         this
         );
-
     houseAdvantageShortcut->setContext(
         Qt::WidgetWithChildrenShortcut
         );
-
     houseAdvantageShortcut->setAutoRepeat(false);
-
     connect(
         houseAdvantageShortcut,
         &QShortcut::activated,
@@ -51,21 +48,15 @@ void GameWindow::setupHouseAdvantageShortcut(
 
             QString explanation =
                 QString::fromStdString(provider());
-
             QMessageBox messageBox(this);
-
             messageBox.setWindowTitle(
                 "Understanding the House Advantage"
                 );
 
             messageBox.setIcon(QMessageBox::Information);
-
             messageBox.setTextFormat(Qt::PlainText);
-
             messageBox.setText(explanation);
-
             messageBox.setStandardButtons(QMessageBox::Ok);
-
             messageBox.setStyleSheet(
                 "QMessageBox {"
                 "    background-color: #ffffff;"
@@ -86,7 +77,6 @@ void GameWindow::setupHouseAdvantageShortcut(
             messageBox.exec();
         }
         );
-
     connect(
         houseAdvantageShortcut,
         &QShortcut::activatedAmbiguously,
@@ -101,7 +91,6 @@ void GameWindow::showActionMessage(const QString& message)
     if (actionLabel) {
         actionLabel->setText(message);
     }
-
     qDebug() << message;
 }
 
@@ -110,9 +99,7 @@ void GameWindow::setupBankBalance(
     GameManager& manager)
 {
     bankBalanceLabel = label;
-
     balanceManager = &manager;
-
     updateBankBalance();
 }
 
@@ -128,10 +115,8 @@ void GameWindow::updateBankBalance()
         QLocale::English,
         QLocale::Canada
         );
-
     QString formattedBalance =
         locale.toCurrencyString(balance / 100.0);
-
     bankBalanceLabel->setText(
         "Bank Balance: " + formattedBalance
         );
@@ -146,11 +131,9 @@ void GameWindow::setupHouseAdvantage(
     GameManager& manager)
 {
     if (label) {
-
         label->setText(
             "Press X to see the house advantage"
             );
-
         label->setAlignment(Qt::AlignCenter);
     }
 
@@ -182,11 +165,8 @@ void GameWindow::setupCommonUI(
     }
 
     observedManager = &manager;
-
     observedBankLabel = bankBalanceLabel;
-
     observedManager->addBankObserver(this);
-
     onBalanceChanged(observedManager->getBalance());
 }
 
@@ -197,7 +177,6 @@ void GameWindow::onBalanceChanged(Money newBalance)
     if (!observedBankLabel) {
         return;
     }
-
     QLocale locale(
         QLocale::English,
         QLocale::Canada
@@ -216,28 +195,21 @@ void GameWindow::showRulesTutorial(
     QDialog dialog(this);
     dialog.setWindowTitle("Game Tutorial");
     dialog.resize(500, 350);
-
     QVBoxLayout* layout = new QVBoxLayout(&dialog);
-
     QLabel* progressLabel = new QLabel(&dialog);
     QLabel* rulesLabel = new QLabel(&dialog);
-
     rulesLabel->setWordWrap(true);
 
     QPushButton* nextButton =
         new QPushButton("Next", &dialog);
-
     QPushButton* closeButton =
         new QPushButton("Close", &dialog);
-
     layout->addWidget(progressLabel);
     layout->addWidget(rulesLabel);
     layout->addStretch();
     layout->addWidget(nextButton);
     layout->addWidget(closeButton);
-
     auto updateTutorial = [&]() {
-
         rulesLabel->setText(
             QString::fromStdString(
                 tutorial.getCurrentStep()
@@ -273,7 +245,6 @@ void GameWindow::showRulesTutorial(
         );
 
     updateTutorial();
-
     dialog.exec();
 }
 
@@ -297,14 +268,10 @@ void GameWindow::showRulesTutorial(RulesTutorial tutorial)
     dialog.setWindowTitle(
         QString::fromStdString(tutorial.getTitle())
         );
-
     dialog.resize(500, 350);
-
     QVBoxLayout* layout = new QVBoxLayout(&dialog);
-
     QLabel* progressLabel = new QLabel(&dialog);
     QLabel* rulesLabel = new QLabel(&dialog);
-
     rulesLabel->setWordWrap(true);
     rulesLabel->setStyleSheet(
         "color: #182235;"
@@ -322,13 +289,11 @@ void GameWindow::showRulesTutorial(RulesTutorial tutorial)
 
     QPushButton* closeButton =
         new QPushButton("Close", &dialog);
-
     layout->addWidget(progressLabel);
     layout->addWidget(rulesLabel);
     layout->addStretch();
     layout->addWidget(nextButton);
     layout->addWidget(closeButton);
-
     auto updateTutorial = [&]() {
 
         rulesLabel->setText(
@@ -342,7 +307,6 @@ void GameWindow::showRulesTutorial(RulesTutorial tutorial)
                 .arg(tutorial.getStepNumber())
                 .arg(tutorial.getTotalSteps())
             );
-
         nextButton->setVisible(
             !tutorial.isFinished()
             );
@@ -387,7 +351,6 @@ GameWindow::~GameWindow()
         observedManager = nullptr;
         qDebug() << "GameWindow observer removed";
     }
-
     observedBankLabel = nullptr;
     bankBalanceLabel = nullptr;
     balanceManager = nullptr;

@@ -8,7 +8,6 @@ class IGameCreator
 {
 public:
     virtual ~IGameCreator() = default;
-
     virtual std::unique_ptr<IGame> createGame() const = 0;
 };
 
