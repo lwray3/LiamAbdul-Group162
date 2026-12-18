@@ -155,3 +155,34 @@ than depending on a particular shuffle order.
 ## Video Links: 
 - Liam's Video: https://youtu.be/BzccSl-iAtc
 - Abdul's Videos: https://youtu.be/OFEv-fscP1M?si=IYpiXADcuZW2J99E, https://www.youtube.com/watch?v=UGYthrQvGwE
+
+## Requirements Status Table
+
+### Functional Requirements
+
+| ID | Functional Requirement | Verification Method | Priority | Implementation Status |
+|----|------------------------|---------------------|----------|-----------------------|
+| FR1 | The system allows each user to choose the card game they want to play. | The user plays a game. | Must have | Complete |
+| FR2 | The system provides a clear explanation of the rules of each card game. | Rules of the game are correctly explained to the user. | Must have | Complete |
+| FR3 | The system clearly explains the statistics of each hand and a simple version of how the statistics are calculated. | Stats are shown to the user throughout the game. | Must have | Complete |
+| FR4 | The system implements the correct rules for every available game. | The user successfully plays a game. | Required | Complete |
+| FR5 | The system allows players to view their own personal statistics (wins, losses, win percentage). | The user selects the "stats" option and their personal statistics are shown. | Required | Complete |
+| FR7 | The system allows players to press buttons to perform actions such as bet fake money, pass on turns, etc. | The user selects "fold" and their hand is placed in the burn pile. | Required | Complete |
+| FR8 | After every card game is concluded, the system provides the user the option to either play again or to return to the main menu. | The user successfully completes the game and returns to the main menu. | Required | Complete |
+| FR9 | The system only provides available actions based on the game state. | The user successfully completes the game while it follows the conventional rules for each turn. | Required | Complete |
+| FR10 | The system provides each player with a virtual bank account containing an initial balance of $100,000. | A new player launches the application and is provided with the correct starting balance. | Additional | Complete |
+| FR11 | The system shall allow players to wager virtual currency during gameplay. | The user successfully places a valid wager and begins or continues a round. | Additional | Complete |
+| FR12 | The system shall automatically update the player's bank balance based on the outcome of each round. | The user wins, loses or ties a round and the bank balance reflects the correct outcome. | Additional | Complete |
+| FR13 | The system shows the player's bank balance and gameplay statistics between application sessions. | The user closes and reopens the application and their previous balance and statistics are restored. | Additional | Complete |
+| FR14 | The system shall prevent players from wagering more virtual currency than their available balance. | The user attempts to place a wager exceeding their available balance and the system prevents the transaction. | Additional | Complete |
+| FR15 | The system displays card dealing animations during gameplay. | The user begins a round and observes cards being animated into their respective positions. | Additional | Complete |
+| FR16 | The system displays the outcome of each completed round to the player. | The user completes a round and receives a message indicating whether they won, lost or tied. | Additional | Complete |
+
+### Non-Functional Requirements
+
+| ID | Non-Functional Requirement | Verification Method | Priority | Implementation Status |
+|----|----------------------------|---------------------|----------|-----------------------|
+| NFR1 | The game runs at 60 fps. | The user successfully completes the game. | Required | Complete |
+| NFR2 | Game responds within 100ms to a key command. | The user successfully completes the game. | Required | Complete |
+| NFR3 | A user shall be able to start the game, understand how to play and complete the game after the in-game tutorial is presented. | The user successfully completes the game. | Required | Complete |
+| NFR4 | The system ensures a game does not crash during normal gameplay. | The user successfully completes the game. | Required | Complete |
